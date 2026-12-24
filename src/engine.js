@@ -459,6 +459,32 @@ function calc(pico, nivelId, dia, hora){
   };
 }
 function ir(id){ if(todos().some(p=>p.id===id)){ irPara(id); emit(); } }
+/* O que a página da praia mostra quando "agora" é a hora i, pela mesma regra do calc: a própria hora, se tem luz (q 0);
+   senão a melhor hora de hoje, antes de amanhecer (q 1), ou a de amanhã, depois que escurece (q 2). */
+function naHora(pico, nivelId, i){
+  const s = DADOS[pico.id], nDias = Math.floor(s.tempo.length/24);
+  let d = Math.floor(i/24), q = 1;
+  const hs = horasDoDia(s, d);
+  if(hs.includes(i)) return {e:avaliar(pico,i,nivelId), q:0};
+  if(i>hs[hs.length-1] && d+1<nDias){ d++; q = 2; }
+  return {e:janela(horasDoDia(s,d).map(k=>avaliar(pico,k,nivelId))).top, q};
+}
+/* As melhores praias do catálogo. A página só carrega a previsão de poucas praias, então o build deixa pronta
+   a nota de cada praia do catálogo pras próximas horas (window.TDO_TOP). Passou dessa janela o retrato tá velho: devolvo vazio.
+   "quando" diz do que a maioria da lista fala: agora, hoje (ainda vai amanhecer) ou amanhã (já escureceu). */
+function melhores(n){
+  const t = window.TDO_TOP, vazio = Object.assign([], {quando:"agora"});
+  if(!t) return vazio;
+  const k = Math.max(0, Math.floor(Date.now()/3600000) - t.h0);
+  if(k>=t.horas) return vazio;
+  const l = CAT.map(p => {
+    const x = t.picos[p.id] && t.picos[p.id][estado.nivel], c = x && x[k];
+    return c ? {pico:p, nota:c[0], q:c[2]||0, ver:veredito({nota:c[0], flag:c[1]||null}, estado.nivel)} : null;
+  }).filter(Boolean).sort((a,b)=>b.nota-a.nota).slice(0,n);
+  const conta = q => l.filter(x=>x.q===q).length*2 > l.length;
+  l.quando = conta(2) ? "amanhã" : conta(1) ? "hoje" : "agora";
+  return l;
+}
 /* Perguntas que a galera faz sobre cada praia, respondidas com a direção dela. */
 function faq(p){
   const n = curto(p.nome), olha = ROSA_NOME[oct(p.face)], vem = ROSA_NOME[oct(p.face+180)];
@@ -480,6 +506,9 @@ window.TDO = {
   modelo:() => { const l = todos(); if(!l.some(p=>p.id===estado.pico)) estado.pico = l[0].id; return calc(l.find(p=>p.id===estado.pico), estado.nivel, estado.dia, estado.hora); },
   resumo:id => { const p = todos().find(x=>x.id===id); return p ? calc(p, estado.nivel, null, null) : null; },
   ranking:() => todos().map(p=>calc(p, estado.nivel, null, null)).sort((x,y)=>(y.semDados?-1:y.e.nota)-(x.semDados?-1:x.e.nota)),
+  melhores, naHora,
+  // modelo de uma praia do catálogo que não tá na lista da pessoa, quando a previsão dela veio junto com a página (a líder do Brasil, na home)
+  resumoCat:id => { const p = todos().find(x=>x.id===id) || CAT.find(x=>x.id===id); return p && DADOS[p.id] ? calc(p, estado.nivel, null, null) : null; },
   on:f => { ouvintes.push(f); }, emit,
   iniciar:() => { emit(); return aoVivo(); },
   aoVivo,

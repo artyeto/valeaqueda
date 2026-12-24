@@ -56,9 +56,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media (hover:hover){.topo nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
 .so-largo{display:none}
 
-.praias ul{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--borda) - 8px) 10px}
-.praias ul::-webkit-scrollbar{display:none}
+/* terceira linha: as praias (as suas e as melhores do Brasil agora) e a busca, que em tela larga fica ao lado */
+.sub{position:relative;z-index:3;border-top:1px solid rgba(20,34,43,.25);padding-bottom:10px}
+.praias .rolo{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--borda) - 8px)}
+.praias .rolo::-webkit-scrollbar{display:none}
+.praias ul{display:flex;gap:4px;flex:none}
 .praias li{display:flex;align-items:center;flex:none}
+/* no celular o rótulo quebra em duas linhas curtas pra sobrar largura pras praias */
+.praias .rot{flex:none;width:min-content;font:700 .72rem/1.2 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);padding:0 4px 0 8px}
+.praias ul+.rot{margin-left:10px}
+.praias a small{font:700 .74rem/1 var(--rot);letter-spacing:.08em;color:var(--cinza)}
+.sub .busca{position:relative;max-width:none;margin:0 var(--borda)}
+.sub .busca-rot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sub .busca input,.sub .busca-btn{height:44px}
+.sub .busca-out{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--papel);border:2px solid var(--preto);border-radius:18px;padding:0 16px 10px}
+.sub .busca-out:empty{display:none}
 .praias a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;font:700 .98rem/1 var(--rot);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;white-space:nowrap}
 .tira{width:44px;height:44px;display:grid;place-items:center;margin-left:-12px;color:var(--cinza)}
 .tira svg{width:10px;height:10px}
@@ -111,9 +123,12 @@ html[data-rota=home] .ver{max-width:calc(var(--cw)*9.6em)}
 .placa.clara{background:none;color:var(--preto);box-shadow:inset 0 0 0 2px var(--preto)}
 @media (hover:hover){.placa.clara:hover{background:var(--ambar)}}
 
-.niveis{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:20px;align-items:center}
-.niveis span{font:700 .9rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);margin-right:4px}
-.niveis button{min-height:44px;padding:0 10px;font:400 1.2rem/1 var(--display);text-transform:uppercase}
+/* segundo menu, logo abaixo do topo: pra quem é o veredito */
+/* no celular os três níveis cabem numa linha só: a letra encolhe com a tela e o rótulo "Meu nível:" só entra em tela larga */
+.niveis{--pb:7px;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--borda) - var(--pb));border-top:1px solid rgba(20,34,43,.25)}
+.niveis::-webkit-scrollbar{display:none}
+.niveis span{display:none;flex:none;font:700 .8rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);padding:0 4px 0 var(--pb)}
+.niveis button{flex:none;min-height:44px;padding:0 var(--pb);font:700 clamp(.74rem,3.5vw,.92rem)/1 var(--rot);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 .niveis button[aria-pressed=true],.regua li[aria-current],.rosa button[aria-pressed=true]{background:linear-gradient(transparent 14%,var(--ambar) 14% 86%,transparent 86%)}
 @media (hover:hover){.niveis button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
 
@@ -195,16 +210,40 @@ details p{margin-top:10px!important}
 .busca{margin-top:26px;max-width:560px}
 .busca-rot{display:block;font:700 .92rem/1.3 var(--rot);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
 .busca-linha{display:flex;gap:0}
-.busca input{flex:1;min-width:0;height:52px;border:2px solid var(--preto);border-right:0;border-radius:0;background:transparent;color:var(--preto);font:500 1rem var(--corpo);padding:0 12px;caret-color:var(--escarlate)}
+/* o campo de busca é a única peça arredondada: campo e botão formam uma pílula só */
+.busca input{flex:1;min-width:0;height:52px;border:2px solid var(--preto);border-right:0;border-radius:999px 0 0 999px;background:transparent;color:var(--preto);font:500 1rem var(--corpo);padding:0 12px 0 20px;caret-color:var(--escarlate)}
 .busca input::placeholder{color:var(--cinza)}
-.busca input:focus-visible{outline:0;background:#fff;box-shadow:inset 0 -4px 0 var(--ciano)}
-.busca-btn{flex:none;height:52px;padding:0 18px;background:var(--preto);color:var(--papel);font:700 .95rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em}
+.busca input:focus-visible{outline:0;background:#fff;box-shadow:inset 0 0 0 2px var(--ciano)}
+.busca-btn{flex:none;height:52px;padding:0 22px 0 16px;border-radius:0 999px 999px 0;background:var(--preto);color:var(--papel);font:700 .95rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em}
 @media (hover:hover){.busca-btn:hover{background:var(--escarlate);color:var(--preto)}}
 .busca-btn:disabled{opacity:.6;cursor:progress}
 .busca-msg{margin-top:10px!important;font-size:.96rem}
 .busca-res button{display:block;width:100%;padding:12px 4px;border-bottom:1px solid rgba(20,34,43,.3)}
 @media (hover:hover){.busca-res button:hover{background:var(--ambar)}}
 .busca-res span{color:var(--cinza);font-size:.92rem}
+.busca-res li:last-child button{border-bottom:0}
+
+/* easter eggs: brincadeiras escondidas, nenhuma muda a previsão */
+.cartaz-txt{pointer-events:none}.cartaz-txt>*{pointer-events:auto}
+.ver{width:fit-content}
+.onda,.vento{pointer-events:none}
+.sol{cursor:pointer}
+.sol[data-oculos]::after{content:"";position:absolute;left:15%;top:33%;width:70%;height:21%;border-radius:10% 10% 46% 46%/22% 22% 100% 100%;background:linear-gradient(var(--preto),var(--preto)) top/100% 22% no-repeat,linear-gradient(to right,var(--preto) 0 45%,transparent 45% 55%,var(--preto) 55% 100%)}
+.cartaz .mira{z-index:3;box-sizing:content-box;padding:12px;margin:-12px;cursor:pointer;transition:transform .4s var(--sai),color .2s}
+.cartaz .mira.ok{transform:rotate(45deg);color:var(--escarlate)}
+.cartaz[data-prova] .sol{background:var(--ciano)}.cartaz[data-prova] .onda path{fill:var(--escarlate)}.cartaz[data-prova] .vento path{fill:var(--ambar)}
+.tintas{cursor:pointer}
+.ovo{position:fixed;left:16px;right:16px;bottom:20px;z-index:20;width:fit-content;max-width:calc(100vw - 32px);margin:0 auto;background:var(--preto);color:var(--papel);font:700 .9rem/1.3 var(--rot);text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:12px 20px;border-radius:999px}
+.shaka{position:fixed;top:-56px;z-index:19;font-size:36px;line-height:1;pointer-events:none;animation:cair var(--t,3s) linear forwards}
+@keyframes cair{to{transform:translateY(calc(100vh + 90px)) rotate(var(--g,180deg))}}
+
+/* joguinho da home ("Foge do maral"): brincadeira, não é previsão. Durante a partida o toque na tela do jogo não rola a página */
+.jogo{margin-top:22px;border-top:2px solid var(--preto);border-bottom:2px solid var(--preto)}
+.jogo canvas{display:block;width:100%;height:clamp(240px,56vw,420px);touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.jogo[data-jogando] canvas{touch-action:none}
+.jogo-pe{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:14px}
+.jogo-pe .placa{margin-top:0}
+.jogo-pe p{font-weight:700}
 
 .rodape{max-width:1180px;margin:0 auto;padding:clamp(56px,10vw,96px) var(--borda) 44px}
 .tintas{display:flex;height:16px;margin-bottom:16px;max-width:320px}
@@ -215,11 +254,16 @@ details p{margin-top:10px!important}
 
 @media (min-width:640px){
   .so-largo{display:inline-block}
+  .niveis{--pb:9px}.niveis span{display:inline}.niveis button{letter-spacing:.07em}
+  .praias .rot{width:auto;white-space:nowrap;font-size:.8rem}
   .tres{grid-template-columns:repeat(3,1fr);gap:32px}
   .news li{grid-template-columns:5.2em minmax(0,1fr)}.news .mar{grid-column:2}
   .apoio{grid-template-columns:repeat(4,1fr)}
 }
 @media (min-width:880px){
+  .sub{display:flex;align-items:center;gap:0 20px}
+  .praias{flex:1;min-width:0}
+  .sub .busca{flex:none;width:min(380px,34vw);margin:0 var(--borda) 0 0}
   .duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
   .barras{grid-template-columns:repeat(3,1fr);gap:0 28px}.barras li{border-top:0}
   .provas.col{columns:2;column-gap:56px;border-top:0}
@@ -269,11 +313,19 @@ const topo = r => `<header class="topo">
     <a class="so-largo" href="${L.ancora("patrocinio")}">Apoie</a>
   </nav>
 </header>`;
-const praias = r => `<nav class="praias" aria-label="Seus picos"><ul data-keep="praias">${T.picos().map(p => {
-  const x = T.resumo(p.id), on = r==="check" && p.id===T.estado.pico;
-  return `<li><a href="${L.pico(p.id)}" data-pico="${p.id}"${on?' aria-current="true"':""} title="${x.semDados?"sem previsão":esc(x.ver.t)}">${tom(x.semDados?"":x.ver.tom)}${esc(U.curto(p.nome))}</a>${p.meu?`<button type="button" class="tira" data-rm="${p.id}" aria-label="Tirar ${esc(p.nome)} da lista">${X}</button>`:""}</li>`;
-}).join("")}</ul></nav>`;
-const niveis = () => `<div class="niveis" role="group" aria-label="Seu nível de surf"><span>Pra quem:</span>${Object.keys(T.NIVEIS).map(k =>
+/* Faixa de praias: primeiro as que a pessoa puxou pela busca, depois as melhores do catálogo (do build), e a busca.
+   O rótulo diz "agora" de dia e "amanhã" depois que escurece, igual ao que a página de cada praia mostra.
+   Sem a lista das melhores (dentro do Claude, ou retrato velho), a faixa mostra os picos carregados, como antes. */
+const praias = r => {
+  const atual = r==="check" ? T.estado.pico : null, top = T.melhores(6);
+  const item = (p, tomV, titulo, uf) => `<li><a href="${L.pico(p.id)}" data-pico="${p.id}"${p.id===atual?' aria-current="true"':""} title="${esc(titulo)}">${tom(tomV)}${esc(U.curto(p.nome))}${uf?` <small>${esc(uf)}</small>`:""}</a>${p.meu?`<button type="button" class="tira" data-rm="${p.id}" aria-label="Tirar ${esc(p.nome)} da lista">${X}</button>`:""}</li>`;
+  const meus = (top.length ? T.picos().filter(p => p.meu) : T.picos()).map(p => { const x = T.resumo(p.id); return item(p, x.semDados?"":x.ver.tom, x.semDados?"sem previsão":x.ver.t); }).join("");
+  return `<div class="sub"><nav class="praias" aria-label="Praias"><div class="rolo" data-keep="praias">
+    ${meus?`${top.length?'<span class="rot" aria-hidden="true">Suas praias</span>':""}<ul aria-label="Suas praias">${meus}</ul>`:""}
+    ${top.length?`<span class="rot" aria-hidden="true">Melhores ${top.quando}<span class="so-largo">&nbsp;no Brasil</span></span><ul aria-label="Praias com as melhores condições ${top.quando} no Brasil">${top.map(x => item(x.pico, x.ver.tom, x.ver.t+(x.q===2?", amanhã":x.q===1?", hoje mais tarde":""), x.pico.uf)).join("")}</ul>`:""}
+  </div></nav>${T.ui.buscaHTML({rotulo:"Buscar a sua praia", placeholder:"Buscar a sua praia"})}</div>`;
+};
+const niveis = () => `<div class="niveis" role="group" aria-label="Seu nível de surf" data-keep="niveis"><span>Meu nível:</span>${Object.keys(T.NIVEIS).map(k =>
   `<button type="button" data-nivel="${k}" aria-pressed="${T.estado.nivel===k}">${T.NIVEIS[k].rot}</button>`).join("")}</div>`;
 
 // quantas letras tem a linha mais comprida do título, quebrando em "lim": o CSS usa isso pra letra caber na tela
@@ -301,16 +353,15 @@ const rodape = st => `<footer class="rodape"><div class="tintas" aria-hidden="tr
 
 function check(){
   const m = T.modelo();
-  if(m.semDados) return topo("check")+praias("check")+`<main>${cartaz(null, T.carregando?"Carregando":"Sem sinal", faixaPico(m.pico, ""), 10, "p")}
-    <section class="folha"><p class="acao">${T.carregando?"Puxando a previsão desse pico.":"Não consegui puxar a previsão desse pico agora."}</p>${T.carregando?"":'<button type="button" class="placa" data-retry>Tentar de novo</button>'}${T.ui.buscaHTML({rotulo:"Puxar outra praia"})}</section></main>`;
+  if(m.semDados) return topo("check")+niveis()+praias("check")+`<main>${cartaz(null, T.carregando?"Carregando":"Sem sinal", faixaPico(m.pico, ""), 10, "p")}
+    <section class="folha"><p class="acao">${T.carregando?"Puxando a previsão desse pico.":"Não consegui puxar a previsão desse pico agora."}</p>${T.carregando?"":'<button type="button" class="placa" data-retry>Tentar de novo</button>'}</section></main>`;
   const e = m.e, p = m.pico, t = m.trad, mexeu = T.estado.dia!=null || T.estado.hora!=null;
-  return topo("check")+praias("check")+`<main>
+  return topo("check")+niveis()+praias("check")+`<main>
   ${cartaz(m, m.ver.t, faixaPico(p, m.quando), 10, "p")}
   ${barras(m)}
   <section class="folha">
     <p class="acao">${esc(m.ver.acao)}</p>
     <p>${esc(m.frase)}</p>
-    ${niveis()}
     ${mexeu?'<button type="button" class="placa clara" data-agora>Voltar pro agora</button>':""}
   </section>
 
@@ -356,7 +407,7 @@ function check(){
       ${p.meu?`<p>${p.auto?"Calculei pra onde a praia olha pelo relevo da costa.":"Você ajustou a direção na mão."} Se a seta do vento parecer errada, escolhe a direção certa:</p>
         <div class="rosa" role="group" aria-label="Pra onde a praia olha">${T.ROSA.map((x,i) => `<button type="button" data-face="${i*45}" aria-pressed="${i===m.cola.olhaI}">${x}</button>`).join("")}</div>`:""}
     </div>
-    <div>${T.ui.buscaHTML({rotulo:"Puxar outra praia"})}
+    <div>
       <dl class="fatos"><dt>Água</dt><dd>${m.fatos.agua}°, ${esc(m.fatos.roupa)}</dd><dt>Ar</dt><dd>${m.fatos.ar}°, ${esc(m.fatos.ceu)}</dd><dt>Sol</dt><dd>${m.fatos.nasce} às ${m.fatos.poe}</dd></dl></div>
   </section>
   ${perguntas(p)}
@@ -364,10 +415,147 @@ function check(){
   </main>${rodape(m.status.texto)}`;
 }
 
+/* ---------- joguinho da home: "Foge do maral". Brincadeira, não é previsão, e o texto da seção diz isso.
+   Segura (dedo, mouse, espaço ou seta pra cima) pra subir a onda, solta pra descer. Rajada escarlate derruba, sol âmbar vale +20 m.
+   As tintas seguem o cartaz: ciano é onda, escarlate é vento, âmbar é sol. O estado mora aqui fora porque a página é redesenhada
+   a cada atualização da previsão: a tela nova é achada pelo id a cada quadro e o texto em volta é escrito a partir do estado. ---------- */
+const JG = {estado:"parado", y:220, vy:0, t:0, rol:0, vel:230, extra:0, raj:[], sois:[], mais:[], prox:1.1, proxSol:2, seg:false, ult:0, rec:0, fim:null, fimEm:0, W:640};
+try{ JG.rec = Math.max(0, parseInt(localStorage.getItem("tdo:jogo:v1"),10) || 0); }catch(e){}
+const JY0 = 122, JY1 = 322, J_PAPEL = "#f7f7f2", J_PRETO = "#14222b";
+const jMetros = () => Math.floor(JG.rol/30) + JG.extra;
+const jVer = m => m<60 ? "Flat" : m<180 ? "Só na saudade" : m<400 ? "Dá pra brincar" : m<800 ? "Vale a queda" : "Clássico";
+const jBotao = () => JG.estado==="jogando" ? "Recomeçar" : JG.estado==="fim" ? "Jogar de novo" : "Jogar";
+const jPlacar = () => JG.estado==="jogando" ? "Valendo! Segura pra subir, solta pra descer."
+  : JG.estado==="fim" ? `Vaca! Você surfou ${JG.fim.m} m. Veredito do jogo: ${jVer(JG.fim.m)}.${JG.fim.novo ? " Recorde novo!" : ` Seu recorde: ${JG.rec} m.`}`
+  : JG.rec ? `Seu recorde: ${JG.rec} m.` : "Ainda sem recorde. Bora?";
+const jogoHTML = () => `<section class="folha" id="jogo">
+    <h2>Foge do maral</h2>
+    <p>Joguinho pra matar o tempo quando o mar tá flat. Segura o dedo na tela (ou a barra de espaço) pra subir a onda e solta pra descer. Desvia das rajadas de maral e pega os sóis. É só brincadeira: não tem nada a ver com a previsão.</p>
+    <div class="jogo"${JG.estado==="jogando"?" data-jogando":""}><canvas id="jogo-tela" role="img" aria-label="Jogo Foge do maral: um surfista numa onda desviando de rajadas de vento"></canvas></div>
+    <div class="jogo-pe"><button type="button" class="placa" data-jogo>${jBotao()}</button><p id="jogo-placar" role="status">${jPlacar()}</p></div>
+  </section>`;
+function jOnda(x, W, base, amp, off, cor){
+  x.fillStyle = cor; x.beginPath(); x.moveTo(0,360);
+  for(let px=0; px<=W+16; px+=16) x.lineTo(px, base + amp*Math.sin((px+off)/74) + amp*.5*Math.sin((px+off)/29));
+  x.lineTo(W+16,360); x.closePath(); x.fill();
+}
+function jRajada(x, gx, gy){   // seta de vento apontando pra esquerda, como a do cartaz
+  x.fillStyle = "#ff3d2e"; x.beginPath(); x.moveTo(gx-20,gy); x.lineTo(gx+12,gy-18); x.lineTo(gx+12,gy+18); x.closePath(); x.fill();
+  x.fillRect(gx+18,gy-7,14,14); x.fillRect(gx+38,gy-7,14,14);
+}
+function jSurfista(x, sx, sy, ang){
+  x.save(); x.translate(sx,sy); x.rotate(ang); x.lineCap = "round"; x.lineJoin = "round";
+  x.strokeStyle = J_PAPEL; x.lineWidth = 3; x.beginPath(); x.moveTo(-32,3); x.lineTo(-76,3); x.stroke();   // rastro
+  x.fillStyle = J_PRETO; x.strokeStyle = J_PRETO;
+  x.beginPath(); x.ellipse(0,0,30,5.5,0,0,Math.PI*2); x.fill();                                            // prancha
+  x.lineWidth = 7; x.beginPath(); x.moveTo(-10,-4); x.lineTo(-3,-15); x.lineTo(9,-4); x.stroke();           // pernas
+  x.beginPath(); x.moveTo(-3,-15); x.lineTo(1,-29); x.stroke();                                             // tronco
+  x.lineWidth = 5; x.beginPath(); x.moveTo(-14,-20); x.lineTo(0,-26); x.lineTo(15,-22); x.stroke();         // braços
+  x.beginPath(); x.arc(3,-37,6.5,0,Math.PI*2); x.fill();                                                    // cabeça
+  x.restore();
+}
+function jPinta(){
+  const c = document.getElementById("jogo-tela"); if(!c || !c.getContext || !c.clientWidth || !c.clientHeight) return;
+  const dpr = Math.min(window.devicePixelRatio||1, 2), w = Math.round(c.clientWidth*dpr), h = Math.round(c.clientHeight*dpr);
+  if(c.width!==w || c.height!==h){ c.width = w; c.height = h; }
+  // a tela tem sempre 360 de altura nas contas do jogo; a largura acompanha o formato. f(px) é um tamanho de letra em px da tela
+  const x = c.getContext("2d"), k = h/360, W = JG.W = w/k, f = px => px*360/c.clientHeight, sx = Math.min(120, W*.24);
+  const letra = (px, peso) => { x.font = peso===400 ? `400 ${f(px)}px "Lilita One","Familjen Grotesk",sans-serif` : `700 ${f(px)}px "Familjen Grotesk",system-ui,sans-serif`; };
+  x.setTransform(k,0,0,k,0,0); x.globalCompositeOperation = "source-over"; x.fillStyle = J_PAPEL; x.fillRect(0,0,W,360);
+  x.globalCompositeOperation = "multiply";
+  jOnda(x, W, 84, 9, JG.rol*.6, "rgba(0,180,230,.5)"); jOnda(x, W, 100, 7, JG.rol+50, "#00b4e6");
+  x.globalCompositeOperation = "source-over";
+  const parado = JG.estado==="parado";
+  x.fillStyle = "#ffb000"; (parado ? [{x:W*.6,y:150}] : JG.sois).forEach(s => { x.beginPath(); x.arc(s.x,s.y,13,0,Math.PI*2); x.fill(); });
+  (parado ? [{x:W*.8,y:212}] : JG.raj).forEach(g => jRajada(x, g.x, g.y));
+  jSurfista(x, sx, JG.y, Math.max(-.4, Math.min(.4, JG.vy/700)));
+  x.fillStyle = J_PRETO; x.textBaseline = "top"; x.textAlign = "left"; letra(24,400); x.fillText((parado ? 0 : jMetros())+" m", f(14), f(12));
+  if(JG.rec){ x.textAlign = "right"; letra(13,700); x.fillText("RECORDE "+JG.rec+" M", W-f(14), f(18)); }
+  x.textAlign = "center"; letra(16,700); JG.mais.forEach(m => { x.globalAlpha = Math.max(0, Math.min(1, m.v*2)); x.fillText("+20", m.x, m.y); }); x.globalAlpha = 1;
+  const placa = (txt, cy, px) => {
+    letra(px,700); const tw = x.measureText(txt).width, ph = f(px*2.4);
+    x.fillStyle = J_PRETO; x.fillRect(W/2-tw/2-f(14), cy-ph/2, tw+f(28), ph);
+    x.fillStyle = J_PAPEL; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, W/2, cy+f(1));
+  };
+  if(parado) placa("TOCA PRA JOGAR", 300, 15);
+  else if(JG.estado==="fim"){   // o resultado vai numa folha de papel por cima do mar, pra não brigar com o que ficou na tela
+    const res = JG.fim.m+" M · "+jVer(JG.fim.m).toUpperCase()+(JG.fim.novo ? " · RECORDE!" : "");
+    letra(15,700); const lw = Math.max(x.measureText(res).width+f(28), f(190))+f(32), alto = 190-f(64);
+    x.fillStyle = J_PRETO; x.fillRect(W/2-lw/2-f(2), alto-f(2), lw+f(4), f(132));
+    x.fillStyle = J_PAPEL; x.fillRect(W/2-lw/2, alto, lw, f(128));
+    x.fillStyle = J_PRETO; x.textAlign = "center"; x.textBaseline = "middle"; letra(40,400); x.fillText("VACA!", W/2, alto+f(32));
+    placa(res, alto+f(76), 15);
+    x.fillStyle = J_PRETO; letra(12,700); x.fillText("TOCA PRA IR DE NOVO", W/2, alto+f(110));
+  }
+}
+function jDom(){
+  const b = document.querySelector("[data-jogo]"), p = document.getElementById("jogo-placar"), c = document.getElementById("jogo-tela");
+  if(b) b.textContent = jBotao();
+  if(p) p.textContent = jPlacar();
+  if(c && c.parentNode) c.parentNode.toggleAttribute("data-jogando", JG.estado==="jogando");
+}
+function jFim(){
+  const m = jMetros(), novo = m>JG.rec;
+  if(novo){ JG.rec = m; try{ localStorage.setItem("tdo:jogo:v1", String(m)); }catch(e){} }
+  JG.fim = {m, novo}; JG.estado = "fim"; JG.fimEm = Date.now(); JG.seg = false; jDom();
+}
+function jPasso(agora){
+  const dt = Math.min(.05, Math.max(0, (agora-JG.ult)/1000)); JG.ult = agora;
+  const W = JG.W, sx = Math.min(120, W*.24);
+  JG.t += dt; JG.vel = Math.min(480, 230+JG.t*6); JG.rol += JG.vel*dt;
+  JG.vy = Math.max(-330, Math.min(330, JG.vy + (JG.seg ? -1500 : 1300)*dt)); JG.y += JG.vy*dt;
+  if(JG.y<JY0){ JG.y = JY0; JG.vy = 0; }
+  if(JG.y>JY1){ JG.y = JY1; JG.vy = 0; }
+  const cy = JG.y-16;   // meio do corpo do surfista
+  JG.prox -= dt;
+  if(JG.prox<=0){   // quase metade das rajadas vem na altura de quem tá parado; depois de um tempo vêm em dupla, sempre com vão pra passar
+    const y = Math.random()<.4 ? cy : JY0-20+Math.random()*(JY1-JY0+10);
+    JG.raj.push({x:W+30, y});
+    if(JG.t>18 && Math.random()<.35) JG.raj.push({x:W+30+Math.random()*60, y:y+(y>210?-1:1)*(120+Math.random()*50)});
+    JG.prox = Math.max(.5, 1.2-JG.t*.012)*(.8+Math.random()*.4);
+  }
+  JG.proxSol -= dt;
+  if(JG.proxSol<=0){ JG.sois.push({x:W+20, y:JY0-10+Math.random()*(JY1-JY0)}); JG.proxSol = 1.8+Math.random()*1.6; }
+  JG.raj = JG.raj.filter(g => (g.x -= (JG.vel+70)*dt) > -70);
+  JG.sois = JG.sois.filter(s => { s.x -= JG.vel*dt; if(Math.hypot(s.x-sx, s.y-cy)<30){ JG.extra += 20; JG.mais.push({x:s.x, y:s.y-24, v:1}); return false; } return s.x>-20; });
+  JG.mais = JG.mais.filter(m => { m.y -= 40*dt; return (m.v -= dt*1.4) > 0; });
+  if(JG.raj.some(g => Math.hypot(g.x-sx, g.y-cy)<26)) jFim();
+}
+function jQuadro(t){
+  if(JG.estado!=="jogando") return;
+  if(!document.getElementById("jogo-tela")){ JG.estado = "parado"; return; }   // saiu da home: a partida acaba
+  jPasso(t); jPinta();
+  if(JG.estado==="jogando") requestAnimationFrame(jQuadro);
+}
+function jComeca(){
+  const rodando = JG.estado==="jogando";
+  Object.assign(JG, {estado:"jogando", y:220, vy:0, t:0, rol:0, vel:230, extra:0, raj:[], sois:[], mais:[], prox:1.1, proxSol:2, seg:false, fim:null, ult:performance.now()});
+  jDom(); jPinta();
+  if(!rodando) requestAnimationFrame(jQuadro);
+}
+const jNaTela = ev => ev.target && ev.target.closest && ev.target.closest("#jogo-tela");
+const jTecla = ev => (ev.key===" " || ev.key==="ArrowUp") && JG.estado==="jogando" && !(ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName));
+document.addEventListener("click", ev => {
+  const t = ev.target; if(!t || !t.closest) return;
+  if(t.closest("[data-jogo]")){ if(!(JG.estado==="jogando" && ev.detail===0)) jComeca(); return; }   // o espaço que sobe a onda não pode recomeçar a partida pelo botão
+  if(jNaTela(ev) && JG.estado!=="jogando" && Date.now()-JG.fimEm>700) jComeca();                       // começa no toque, não no arrasto de quem só tá rolando a página
+});
+document.addEventListener("pointerdown", ev => { if(JG.estado==="jogando" && jNaTela(ev)){ JG.seg = true; ev.preventDefault(); } });
+["pointerup","pointercancel"].forEach(n => document.addEventListener(n, () => { JG.seg = false; }));
+document.addEventListener("keydown", ev => { if(jTecla(ev)){ JG.seg = true; ev.preventDefault(); } });
+document.addEventListener("keyup", ev => { if(jTecla(ev)){ JG.seg = false; ev.preventDefault(); } });
+document.addEventListener("contextmenu", ev => { if(jNaTela(ev)) ev.preventDefault(); });
+if(typeof addEventListener==="function") addEventListener("resize", () => { if(JG.estado!=="jogando") jPinta(); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(jPinta);
+
 function home(){
-  const rk = T.ranking(), st = rk.find(x => !x.semDados) || null;
-  return topo("home")+praias("home")+`<main>
-  ${cartaz(st, "Vale a queda?", st?`<a class="faixa" href="${L.pico(st.pico.id)}" data-pico="${st.pico.id}">Agora em ${esc(U.curto(st.pico.nome))}: ${esc(st.ver.t)}</a>`:"", 9)}
+  // o cartaz destaca a melhor praia do Brasil (a primeira da faixa que veio com previsão); sem ela, a melhor das carregadas
+  const rk = T.ranking(), lider = T.melhores(6).map(x => T.resumoCat(x.pico.id)).find(m => m && !m.semDados);
+  const st = lider || rk.find(x => !x.semDados) || null;
+  // de noite o veredito é da melhor hora de amanhã: a faixa diz isso em vez de "agora"
+  const onde = st ? (st.ehAgora ? "Agora em "+esc(U.curto(st.pico.nome)) : esc(U.curto(st.pico.nome))+", "+esc(st.quando.split(",")[0])) : "";
+  return topo("home")+niveis()+praias("home")+`<main>
+  ${cartaz(st, "Vale a queda?", st?`<a class="faixa" href="${L.pico(st.pico.id)}" data-pico="${st.pico.id}">${onde}: ${esc(st.ver.t)}</a>`:"", 9)}
   ${barras(st)}
   <section class="folha">
     <p class="acao">${C.tagline}</p>
@@ -379,8 +567,6 @@ function home(){
     <h2>${C.check}</h2>
     <p>${C.checkChamada} Do melhor pro pior agora:</p>
     <ol class="provas">${rk.map(x => `<li><a href="${L.pico(x.pico.id)}" data-pico="${x.pico.id}"><b>${esc(U.curto(x.pico.nome))}<small>${esc(x.pico.cidade)}</small></b>${tom(x.semDados?"":x.ver.tom)}<span>${x.semDados?"sem previsão":esc(x.ver.t)}</span>${x.semDados?"":`<em>${esc(x.e.tam.curto)}, ${esc(x.e.v.rot)}</em>`}</a></li>`).join("")}</ol>
-    ${niveis()}
-    ${T.ui.buscaHTML()}
   </section>
 
   ${mapa()}
@@ -394,6 +580,8 @@ function home(){
     <ul class="news">${T.noticias.map(n => `<li><time datetime="${n.data}">${T.ui.dataCurta(n.data)}</time><a class="fora" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.t)}</b><small>Fonte: ${esc(n.fonte)} ${FORA}</small></a>${n.pico?`<a class="link mar" href="${L.pico(n.pico)}" data-pico="${n.pico}">Ver como tá o mar lá agora</a>`:""}</li>`).join("")}</ul>
   </section>
 
+  ${jogoHTML()}
+
   <section class="folha" id="patrocinio">
     <h2>${C.patroTitulo}</h2><p>${C.patroTexto}</p>
     <ul class="apoio" aria-label="Espaços de apoio livres"><li>Sua marca</li><li>Sua marca</li><li>Sua marca</li><li>Sua marca</li></ul>
@@ -406,7 +594,60 @@ function home(){
   </main>${rodape(st?st.status.texto:"Sem previsão carregada.")}`;
 }
 
-T.ui.montar({home, check, partes:{topo, rodape, lista}});
+/* ---------- easter eggs: brincadeiras escondidas pelo site. Nenhuma mexe na previsão, e toda troca de desenho avisa que é brincadeira. ----------
+   1. tocar no sol: ele põe óculos escuros      2. tocar nas quatro miras do cartaz: prova de cor, as tintas trocam por 5 segundos
+   3. tocar na barra de tintas do rodapé: chuva de shakas      4. ↑↑↓↓←→←→BA no teclado: também
+   5. buscar palavras que não são praia (pipeline, flat, terral...): a busca responde na brincadeira      6. recado no console */
+const semMov = () => typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion:reduce)").matches;
+let oculos = false, avisoEl = null, avisoT = 0;
+function aviso(txt){
+  if(!avisoEl){ avisoEl = document.createElement("p"); avisoEl.className = "ovo"; avisoEl.setAttribute("role","status"); document.body.appendChild(avisoEl); }
+  avisoEl.textContent = txt; avisoEl.hidden = false;
+  clearTimeout(avisoT); avisoT = setTimeout(() => { avisoEl.hidden = true; }, 4200);
+}
+function shakas(){
+  if(semMov()) return;
+  for(let k=0;k<16;k++){
+    const s = document.createElement("span"); s.className = "shaka"; s.textContent = "🤙"; s.setAttribute("aria-hidden","true");
+    s.style.cssText = `left:${(Math.random()*94).toFixed(1)}vw;--t:${(2.2+Math.random()*1.8).toFixed(2)}s;--g:${Math.round(-240+Math.random()*480)}deg;animation-delay:${(Math.random()*.9).toFixed(2)}s`;
+    s.addEventListener("animationend", () => s.remove()); document.body.appendChild(s);
+  }
+}
+document.addEventListener("click", ev => {
+  const t = ev.target; if(!t || !t.closest) return;
+  const sol = t.closest(".sol");
+  if(sol){ oculos = !oculos; sol.toggleAttribute("data-oculos", oculos); if(oculos) aviso("O sol botou os óculos. Não esquece o protetor."); return; }
+  const m = t.closest(".cartaz .mira");
+  if(m){
+    m.classList.toggle("ok"); const c = m.closest(".cartaz");
+    if(c.querySelectorAll(".mira.ok").length===4 && !c.hasAttribute("data-prova")){
+      c.setAttribute("data-prova",""); aviso("Prova de cor: tintas trocadas de brincadeira. Já volta.");
+      setTimeout(() => { c.removeAttribute("data-prova"); c.querySelectorAll(".mira.ok").forEach(x => x.classList.remove("ok")); }, 5000);
+    }
+    return;
+  }
+  if(t.closest(".tintas")){ shakas(); aviso("Aloha! Boas ondas pra você."); }
+});
+const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"]; let kp = 0;
+document.addEventListener("keydown", ev => {
+  const k = ev.key && ev.key.length===1 ? ev.key.toLowerCase() : ev.key;
+  kp = k===KONAMI[kp] ? kp+1 : k===KONAMI[0] ? 1 : 0;
+  if(kp===KONAMI.length){ kp = 0; shakas(); aviso("Código de trapaça aceito. Swell infinito liberado, só na imaginação."); }
+});
+// a busca só responde assim quando o texto inteiro é uma dessas palavras: nome de praia de verdade passa direto
+const SEGREDOS = [
+  [/^(pipeline|teahupoo|jaws|mavericks|hawaii|mentawai)$/, q => U.cap(q)+" fica longe, brother. Aqui é só praia do Brasil. Mas sonhar é de graça."],
+  [/^flat$/, () => "Flat a gente não busca, a gente lamenta. Digita o nome de uma praia."],
+  [/^(a )?onda perfeita$/, () => "Se a gente achar, você é o primeiro a saber. Por enquanto, digita o nome de uma praia."],
+  [/^vale a queda\??$/, () => "Essa pergunta quem responde é o cartaz. Digita o nome de uma praia."],
+  [/^terral$/, () => "Terral não é praia, é o vento que deixa a onda lisa. Digita uma praia e torce por ele."],
+  [/^maral$/, () => "Maral ninguém procura, ele aparece sozinho. Digita o nome de uma praia."]
+];
+const segredo = q => { const n = q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(), s = SEGREDOS.find(x => x[0].test(n)); return s ? s[1](n) : null; };
+const depois = (r, raiz) => { if(oculos){ const s = raiz.querySelector(".sol"); if(s) s.setAttribute("data-oculos",""); } jPinta(); };
+if(typeof document.createElement==="function") console.log("%cVale a queda?%c\nFuçando o código? A previsão vem dos modelos abertos do Open-Meteo. Boas ondas.", "font:700 20px sans-serif;color:#00b4e6", "");
+
+T.ui.montar({home, check, partes:{topo, rodape, lista}, depois, segredo});
 })();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

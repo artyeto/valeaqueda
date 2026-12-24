@@ -78,6 +78,36 @@ for (const p of lista) {
 }
 const jsDados = ids => `(function(){var S=window.TDO_SNAP=window.TDO_SNAP||{};S.picos=Object.assign(S.picos||{},${JSON.stringify(Object.fromEntries(ids.map(id => [id, retrato[id]])))});})();`;
 
+/* As melhores do Brasil agora: a página só carrega a previsão de poucas praias, então a nota de todas as praias do catálogo
+   sai pronta daqui, por nível, pra hora de agora e as próximas (o site é refeito a cada 3 horas; a janela cobre um atraso).
+   Cada hora guarda [nota, aviso, q]: q 0 é a própria hora, 1 a melhor de hoje, 2 a melhor de amanhã.
+   h0 é a hora de agora contada desde 1970 (igual em qualquer fuso), pro navegador achar a hora certa na lista. */
+const HORAS_TOP = 8, H0 = Math.floor(Date.now() / 3600000);
+const horaLocal = tz => {
+  const f = new Intl.DateTimeFormat("sv-SE", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false });
+  const p = f.formatToParts(new Date(H0 * 3600000)), v = t => p.find(x => x.type === t).value;
+  return `${v("year")}-${v("month")}-${v("day")}T${v("hour") === "24" ? "00" : v("hour")}:00`;
+};
+const top = { h0: H0, horas: HORAS_TOP, picos: {} };
+for (const p of lista) {
+  const d = T.dados[p.id], i0 = d.tempo.indexOf(horaLocal(d.tz));
+  if (i0 < 0) continue;
+  top.picos[p.id] = Object.fromEntries(Object.keys(T.NIVEIS).map(nv => [nv, Array.from({ length: HORAS_TOP }, (_, k) => {
+    if (i0 + k >= d.tempo.length) return null;
+    const { e, q } = T.naHora(p, nv, i0 + k);   // a mesma escolha da página da praia: de noite vale a melhor hora de amanhã
+    return [Math.round(e.nota * 100) / 100, e.flag || 0, q];
+  })]));
+}
+g.TDO_TOP = top;   // as páginas geradas aqui já nascem com a faixa das melhores
+/* O cartaz da home destaca a melhor praia do Brasil. Pra desenhar, o navegador precisa da previsão inteira dela,
+   então vai junto com a home a previsão de quem lidera em qualquer nível, em qualquer hora da janela. */
+const lideres = new Set();
+for (const nv of Object.keys(T.NIVEIS)) for (let k = 0; k < HORAS_TOP; k++) {
+  let m = null;
+  for (const p of lista) { const c = top.picos[p.id] && top.picos[p.id][nv][k]; if (c && (!m || c[0] > m.nota)) m = { id: p.id, nota: c[0] }; }
+  if (m && !PADRAO_IDS.includes(m.id)) lideres.add(m.id);
+}
+
 /* ---------- 4. saída ---------- */
 if (fs.existsSync(OUT)) for (const f of fs.readdirSync(OUT)) fs.rmSync(path.join(OUT, f), { recursive: true, force: true });   // esvazia sem apagar a pasta: pode ter um servidor local apontado pra ela
 const grava = (rel, txt) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); };
@@ -85,7 +115,7 @@ const marca = txt => crypto.createHash("sha1").update(txt).digest("hex").slice(0
 const jsPicos = "window.TDO_CAT=" + JSON.stringify(cat.map(({ id, nome, cidade, uf, lat, lon, face, auto, url }) => ({ id, nome, cidade, uf, lat, lon, face, auto: !!auto, url }))) + ";";
 const V = { css: marca(css), picos: marca(jsPicos), news: marca(jsNews), engine: marca(jsEngine), ui: marca(jsUi), paginas: marca(jsPaginas) };
 grava("estilo.css", css); grava("picos.js", jsPicos); grava("news.js", jsNews); grava("engine.js", jsEngine); grava("ui.js", jsUi); grava("paginas.js", jsPaginas);
-grava("dados/base.js", jsDados(PADRAO_IDS));
+grava("dados/base.js", jsDados(PADRAO_IDS) + "window.TDO_TOP=" + JSON.stringify(top) + ";");
 for (const c of cat) if (!PADRAO_IDS.includes(c.id)) grava(`dados/${c.id}.js`, jsDados([c.id]));
 if (fs.existsSync(EST)) for (const f of fs.readdirSync(EST)) fs.copyFileSync(path.join(EST, f), path.join(OUT, f));
 const temOg = fs.existsSync(path.join(EST, "og.png"));
@@ -162,7 +192,7 @@ mapaUrls.push(pagina({
   rel: "index.html", rota: "home", boot: { rota: "home" },
   titulo: `${NOME} Previsão de ondas e surf em português de surfista`,
   desc: "Tem onda hoje? O Vale a queda? traduz a previsão de surf em veredito direto: vai ou não vai, tamanho da onda, vento terral ou maral, hora a hora e 10 dias, praia por praia.",
-  corpo: desenha("home"),
+  corpo: desenha("home"), dados: [...lideres],
   ld: [{ "@type": "WebPage", "@id": ORIGEM + "/", url: ORIGEM + "/", name: `${NOME} Previsão de ondas e surf em português de surfista`, isPartOf: { "@id": SITE_ID }, inLanguage: "pt-BR", dateModified: AGORA },
        { "@type": "ItemList", name: "Previsão de ondas por praia", itemListElement: cat.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.nome + ", " + c.cidade, url: ORIGEM + c.url })) }]
 }));

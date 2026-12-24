@@ -100,6 +100,8 @@ document.addEventListener("submit", async ev => {
   if(!ev.target.closest("[data-busca]")) return;
   ev.preventDefault();
   const q = B.q.trim();
+  const ovo = cfg && cfg.segredo ? cfg.segredo(q) : null;   // easter egg da versão: palavra que não é praia ganha resposta na brincadeira
+  if(ovo){ B.msg = ovo; B.res = null; desenhar(); return; }
   if(q.length<3){ B.msg = "Digita pelo menos 3 letras do nome da praia."; B.res = null; desenhar(); return; }
   B.ocupado = true; B.msg = "Procurando “"+q+"” no mapa…"; B.res = null; desenhar();
   try{
