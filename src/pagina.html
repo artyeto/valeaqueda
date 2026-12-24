@@ -60,6 +60,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sub{position:relative;z-index:3;padding-bottom:10px}
 .praias .rolo{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--borda) - 8px)}
 .praias .rolo::-webkit-scrollbar{display:none}
+/* a faixa rola sozinha em laço: uma volta é tudo que ela mostra, e o navegador repete a volta quantas vezes precisar */
+.praias .volta{display:flex;align-items:center;gap:4px;flex:none;padding-right:36px}
 .praias ul{display:flex;gap:4px;flex:none}
 .praias li{display:flex;align-items:center;flex:none}
 /* no celular o rótulo quebra em duas linhas curtas pra sobrar largura pras praias */
@@ -320,10 +322,10 @@ const praias = r => {
   const atual = r==="check" ? T.estado.pico : null, top = T.melhores(6);
   const item = (p, tomV, titulo, uf) => `<li><a href="${L.pico(p.id)}" data-pico="${p.id}"${p.id===atual?' aria-current="true"':""} title="${esc(titulo)}">${tom(tomV)}${esc(U.curto(p.nome))}${uf?` <small>${esc(uf)}</small>`:""}</a>${p.meu?`<button type="button" class="tira" data-rm="${p.id}" aria-label="Tirar ${esc(p.nome)} da lista">${X}</button>`:""}</li>`;
   const meus = (top.length ? T.picos().filter(p => p.meu) : T.picos()).map(p => { const x = T.resumo(p.id); return item(p, x.semDados?"":x.ver.tom, x.semDados?"sem previsão":x.ver.t); }).join("");
-  return `<div class="sub"><nav class="praias" aria-label="Praias"><div class="rolo" data-keep="praias">
+  return `<div class="sub"><nav class="praias" aria-label="Praias"><div class="rolo" data-keep="praias"><div class="volta">
     ${meus?`${top.length?'<span class="rot" aria-hidden="true">Suas praias</span>':""}<ul aria-label="Suas praias">${meus}</ul>`:""}
     ${top.length?`<span class="rot" aria-hidden="true">Melhores ${top.quando}<span class="so-largo">&nbsp;no Brasil</span></span><ul aria-label="Praias com as melhores condições ${top.quando} no Brasil">${top.map(x => item(x.pico, x.ver.tom, x.ver.t+(x.q===2?", amanhã":x.q===1?", hoje mais tarde":""), x.pico.uf)).join("")}</ul>`:""}
-  </div></nav>${T.ui.buscaHTML({rotulo:"Buscar a sua praia", placeholder:"Buscar a sua praia"})}</div>`;
+  </div></div></nav>${T.ui.buscaHTML({rotulo:"Buscar a sua praia", placeholder:"Buscar a sua praia"})}</div>`;
 };
 const niveis = () => `<div class="niveis" role="group" aria-label="Seu nível de surf" data-keep="niveis"><span>Meu nível:</span>${Object.keys(T.NIVEIS).map(k =>
   `<button type="button" data-nivel="${k}" aria-pressed="${T.estado.nivel===k}">${T.NIVEIS[k].rot}</button>`).join("")}</div>`;
@@ -649,7 +651,45 @@ const SEGREDOS = [
   [/^maral$/, () => "Maral ninguém procura, ele aparece sozinho. Digita o nome de uma praia."]
 ];
 const segredo = q => { const n = q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(), s = SEGREDOS.find(x => x[0].test(n)); return s ? s[1](n) : null; };
-const depois = (r, raiz) => { if(oculos){ const s = raiz.querySelector(".sol"); if(s) s.setAttribute("data-oculos",""); } jPinta(); };
+/* ---------- faixa das praias rolando sozinha, devagar e em laço, como letreiro.
+   Para enquanto o mouse tá em cima ou o foco tá dentro, e por 5 s depois de um toque ou de rolar com a mão: a pessoa sempre consegue ler e clicar.
+   Quem pede menos animação no sistema vê a faixa parada, como antes. As repetições não entram na leitura de tela nem na ordem do Tab. ---------- */
+const FX = {x:0, ate:0, sobre:false, foco:false, ult:0, rodando:false, armou:false};
+const fxRolo = ev => ev.target && ev.target.closest && ev.target.closest(".praias .rolo");
+function fxArma(raiz){
+  const rolo = raiz.querySelector(".praias .rolo"), v = rolo && rolo.querySelector(".volta");
+  if(!rolo || !v || semMov() || typeof requestAnimationFrame!=="function") return;
+  rolo.setAttribute("data-rola","");
+  if(!v.offsetWidth || !rolo.clientWidth) return;
+  for(let i = Math.ceil(rolo.clientWidth/v.offsetWidth); i>0; i--){
+    const c = v.cloneNode(true); c.setAttribute("aria-hidden","true"); c.querySelectorAll("a,button").forEach(e => { e.tabIndex = -1; }); rolo.appendChild(c);
+  }
+  if(!FX.armou){ FX.armou = true; FX.x = rolo.scrollLeft; FX.ate = Date.now()+2500; }   // dá um tempo pra ler as primeiras antes de começar a andar
+  rolo.scrollLeft = FX.x;                                                               // a página foi redesenhada: volta pro ponto onde o letreiro estava
+  if(!FX.rodando){ FX.rodando = true; FX.ult = 0; requestAnimationFrame(fxQuadro); }
+}
+function fxQuadro(t){
+  const rolo = document.querySelector(".praias .rolo[data-rola]"), vs = rolo && rolo.querySelectorAll(".volta");
+  if(!rolo || vs.length<2){ FX.rodando = false; return; }
+  const dt = FX.ult ? Math.min(.1, Math.max(0, (t-FX.ult)/1000)) : 0, volta = vs[1].offsetLeft-vs[0].offsetLeft; FX.ult = t;
+  if(FX.sobre || FX.foco || Date.now()<FX.ate) FX.x = rolo.scrollLeft;   // parado: acompanha o que a pessoa rolou com a mão
+  else FX.x += 32*dt;
+  if(volta>0 && FX.x>=volta) FX.x -= volta;                              // passou uma volta inteira: recomeça sem pulo, a tela mostra a mesma coisa
+  if(Math.abs(rolo.scrollLeft-FX.x)>=1) rolo.scrollLeft = FX.x;
+  requestAnimationFrame(fxQuadro);
+}
+const fxPassa = () => typeof matchMedia==="function" && matchMedia("(hover:hover)").matches;
+document.addEventListener("mouseover", ev => { if(fxRolo(ev) && fxPassa()) FX.sobre = true; });
+document.addEventListener("mouseout", ev => { const r = fxRolo(ev); if(r && !(ev.relatedTarget && r.contains(ev.relatedTarget))) FX.sobre = false; });
+document.addEventListener("focusin", ev => { FX.foco = !!fxRolo(ev); });
+document.addEventListener("focusout", ev => { if(fxRolo(ev)) FX.foco = false; });
+["pointerdown","touchstart","wheel"].forEach(n => document.addEventListener(n, ev => { if(fxRolo(ev)) FX.ate = Date.now()+5000; }, {passive:true}));
+if(typeof addEventListener==="function") addEventListener("resize", () => {   // a largura mudou: refaz as repetições
+  const rolo = document.querySelector(".praias .rolo[data-rola]"); if(!rolo) return;
+  rolo.querySelectorAll(".volta[aria-hidden]").forEach(c => c.remove()); fxArma(document);
+});
+
+const depois = (r, raiz) => { if(oculos){ const s = raiz.querySelector(".sol"); if(s) s.setAttribute("data-oculos",""); } jPinta(); fxArma(raiz); };
 if(typeof document.createElement==="function") console.log("%cVale a queda?%c\nFuçando o código? A previsão vem dos modelos abertos do Open-Meteo. Boas ondas.", "font:700 20px sans-serif;color:#00b4e6", "");
 
 T.ui.montar({home, check, partes:{topo, rodape, lista}, depois, segredo});
