@@ -419,7 +419,7 @@ function check(){
    Segura (dedo, mouse, espaço ou seta pra cima) pra subir a onda, solta pra descer. Tubarão derruba, sol âmbar vale +20 m.
    As tintas seguem o cartaz: ciano é onda, âmbar é sol; surfista e tubarão vão em preto. O estado mora aqui fora porque a página é redesenhada
    a cada atualização da previsão: a tela nova é achada pelo id a cada quadro e o texto em volta é escrito a partir do estado. ---------- */
-const JG = {estado:"parado", y:220, vy:0, t:0, rol:0, dist:0, vel:170, extra:0, tub:[], sois:[], mais:[], prox:2.2, proxSol:2, seg:false, ult:0, rec:0, fim:null, fimEm:0, W:640};
+const JG = {estado:"parado", y:220, vy:0, t:0, rol:0, dist:0, vel:185, extra:0, tub:[], sois:[], mais:[], prox:1.9, proxSol:2, seg:false, ult:0, rec:0, fim:null, fimEm:0, W:640};
 try{ JG.rec = Math.max(0, parseInt(localStorage.getItem("tdo:jogo:v1"),10) || 0); }catch(e){}
 const JY0 = 122, JY1 = 322, J_PAPEL = "#f7f7f2", J_PRETO = "#14222b";
 const jMetros = () => Math.floor(JG.dist/30) + JG.extra;
@@ -506,25 +506,25 @@ function jFim(){
 }
 function jPasso(agora){
   const dt = Math.min(.05, Math.max(0, (agora-JG.ult)/1000)); JG.ult = agora;
-  const W = JG.W, sx = Math.min(120, W*.24), esc = Math.max(.75, Math.min(1, W/720));   // em tela estreita tudo anda mais devagar: o tempo de reação fica parecido
-  JG.t += dt; JG.vel = Math.min(360, 170+JG.t*2.5); JG.rol += JG.vel*esc*dt; JG.dist += JG.vel*dt;
+  const W = JG.W, sx = Math.min(120, W*.24), esc = Math.max(.8, Math.min(1, W/720));   // em tela estreita tudo anda mais devagar: o tempo de reação fica parecido
+  JG.t += dt; JG.vel = Math.min(410, 185+JG.t*3.5); JG.rol += JG.vel*esc*dt; JG.dist += JG.vel*dt;
   JG.vy = Math.max(-330, Math.min(330, JG.vy + (JG.seg ? -1500 : 1300)*dt)); JG.y += JG.vy*dt;
   if(JG.y<JY0){ JG.y = JY0; JG.vy = 0; }
   if(JG.y>JY1){ JG.y = JY1; JG.vy = 0; }
   const cy = JG.y-16;   // meio do corpo do surfista
   JG.prox -= dt;
-  if(JG.prox<=0){   // um em cada cinco tubarões vem na altura de quem tá parado; depois de um tempo vêm em dupla, sempre com vão pra passar
-    const y = Math.random()<.18 ? cy : JY0-20+Math.random()*(JY1-JY0+10);
+  if(JG.prox<=0){   // um em cada quatro tubarões vem na altura de quem tá parado; depois de um tempo vêm em dupla, sempre com vão pra passar
+    const y = Math.random()<.25 ? cy : JY0-20+Math.random()*(JY1-JY0+10);
     JG.tub.push({x:W+45, y});
-    if(JG.t>48 && Math.random()<.2) JG.tub.push({x:W+45+Math.random()*60, y:y+(y>210?-1:1)*(120+Math.random()*50)});
-    JG.prox = Math.max(.9, 2.1-JG.t*.009)*(.8+Math.random()*.4);
+    if(JG.t>35 && Math.random()<.25) JG.tub.push({x:W+45+Math.random()*60, y:y+(y>210?-1:1)*(120+Math.random()*50)});
+    JG.prox = Math.max(.7, 1.8-JG.t*.011)*(.8+Math.random()*.4);
   }
   JG.proxSol -= dt;
   if(JG.proxSol<=0){ JG.sois.push({x:W+20, y:JY0-10+Math.random()*(JY1-JY0)}); JG.proxSol = 1.8+Math.random()*1.6; }
-  JG.tub = JG.tub.filter(g => (g.x -= (JG.vel+22)*esc*dt) > -70);
+  JG.tub = JG.tub.filter(g => (g.x -= (JG.vel+35)*esc*dt) > -70);
   JG.sois = JG.sois.filter(s => { s.x -= JG.vel*esc*dt; if(Math.hypot(s.x-sx, s.y-cy)<34){ JG.extra += 20; JG.mais.push({x:s.x, y:s.y-24, v:1}); return false; } return s.x>-20; });
   JG.mais = JG.mais.filter(m => { m.y -= 40*dt; return (m.v -= dt*1.4) > 0; });
-  if(JG.tub.some(g => Math.hypot(sx-Math.max(g.x-22, Math.min(g.x+14, sx)), g.y-cy)<17)) jFim();   // só o miolo do tubarão derruba: focinho e rabo passam raspando
+  if(JG.tub.some(g => Math.hypot(sx-Math.max(g.x-23, Math.min(g.x+15, sx)), g.y-cy)<18)) jFim();   // só o miolo do tubarão derruba: focinho e rabo passam raspando
 }
 function jQuadro(t){
   if(JG.estado!=="jogando") return;
@@ -534,7 +534,7 @@ function jQuadro(t){
 }
 function jComeca(){
   const rodando = JG.estado==="jogando";
-  Object.assign(JG, {estado:"jogando", y:220, vy:0, t:0, rol:0, dist:0, vel:170, extra:0, tub:[], sois:[], mais:[], prox:2.2, proxSol:2, seg:false, fim:null, ult:performance.now()});
+  Object.assign(JG, {estado:"jogando", y:220, vy:0, t:0, rol:0, dist:0, vel:185, extra:0, tub:[], sois:[], mais:[], prox:1.9, proxSol:2, seg:false, fim:null, ult:performance.now()});
   jDom(); jPinta();
   if(!rodando) requestAnimationFrame(jQuadro);
 }
