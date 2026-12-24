@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vale a queda? · versão Serigrafia</title>
+<meta name="claude:search" content="Previsão de surf em português de surfista, na versão Serigrafia: cada hora vira um cartaz impresso em três tintas, ciano pra onda, vermelho pro vento e âmbar pro sol, com letras redondas e gordas sobre papel claro. Tem home com notícias de surf e espaço de apoio, e um wavecheck por praia com hora a hora e dez dias. Também chamado de surf report, boletim das ondas ou check do mar.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<script>
+/* girou o celular ou mudou a largura: redesenha pro título do cartaz se ajustar */
+(function(){
+  var larg = innerWidth, espera;
+  addEventListener("resize", function(){
+    if(innerWidth===larg) return;
+    larg = innerWidth; clearTimeout(espera);
+    espera = setTimeout(function(){ if(window.TDO && TDO.emit) TDO.emit(); }, 150);
+  });
+})();
+</script>
+<style>
+:root{
+  --papel:#f7f7f2; --preto:#14222b; --cinza:#4a5a62;
+  --ciano:#00b4e6; --ambar:#ffb000; --escarlate:#ff3d2e; --verde:#12802f;
+  --corpo:"Familjen Grotesk",system-ui,sans-serif; --rot:var(--corpo);
+  --display:"Lilita One","Familjen Grotesk",sans-serif; --k:1.02; --cw:.66;
+  --borda:clamp(18px,5vw,56px); --sai:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:20px}
+body{margin:0;background:var(--papel);color:var(--preto);font:400 1.06rem/1.5 var(--corpo);font-synthesis:none;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+::selection{background:var(--ambar);color:var(--preto)}
+:focus-visible{outline:3px solid var(--preto);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mapa{display:grid;gap:22px 40px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.mapa dt{font:700 .9rem/1.3 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);padding-bottom:6px;border-bottom:2px solid var(--preto)}
+.mapa ul{display:grid}
+.mapa li{border-bottom:1px solid rgba(20,34,43,.3)}
+.mapa a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:44px;padding:9px 6px;font-weight:700;text-decoration:none}
+.mapa a small{font:700 .8rem/1.3 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+@media (hover:hover){.mapa a:hover{background:rgba(0,180,230,.16)}}
+.cx{font-family:var(--rot);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+
+.topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:12px var(--borda) 8px}
+.topo nav{margin-left:-9px}
+.marca{display:inline-block;padding:10px 0;font:400 1.5rem/1 var(--display);text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.topo nav{display:flex;gap:2px}
+.topo nav a{font:700 .92rem/1 var(--rot);text-transform:uppercase;letter-spacing:.07em;text-decoration:none;padding:15px 9px}
+.topo nav a[aria-current],.praias a[aria-current]{background:linear-gradient(transparent 16%,var(--ambar) 16% 84%,transparent 84%)}
+@media (hover:hover){.topo nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
+.so-largo{display:none}
+
+.praias ul{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--borda) - 8px) 10px}
+.praias ul::-webkit-scrollbar{display:none}
+.praias li{display:flex;align-items:center;flex:none}
+.praias a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;font:700 .98rem/1 var(--rot);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+.tira{width:44px;height:44px;display:grid;place-items:center;margin-left:-12px;color:var(--cinza)}
+.tira svg{width:10px;height:10px}
+@media (hover:hover){.tira:hover{color:var(--escarlate)}}
+.tom{display:inline-block;flex:none;width:.72em;height:.72em;background:var(--cinza)}
+.tom[data-tom=go]{background:var(--verde);border-radius:50%}
+.tom[data-tom=meh]{background:var(--ambar)}
+.tom[data-tom=no]{background:var(--escarlate);transform:rotate(45deg) scale(.86)}
+.praias a[aria-current] .tom,.provas button[aria-pressed=true] .tom{outline:2px solid var(--preto);outline-offset:1px}
+
+/* o cartaz: três tintas que se misturam onde se cruzam */
+.cartaz{position:relative;isolation:isolate;overflow:hidden;height:clamp(460px,74svh,820px);background:var(--papel);border-block:2px solid var(--preto)}
+.cartaz>*{position:absolute}
+.sol{left:var(--sx,70%);top:var(--sy,24%);width:clamp(150px,40vw,380px);aspect-ratio:1;border-radius:50%;background:var(--ambar);mix-blend-mode:multiply;transform:translate(-50%,-50%);transition:left 1s var(--sai),top 1s var(--sai)}
+.cartaz[data-ceu=chuva] .sol{background:repeating-linear-gradient(115deg,var(--ambar) 0 10px,transparent 10px 18px)}
+.cartaz[data-noite] .sol{display:none}
+.onda{left:0;bottom:0;width:100%;height:var(--oh,34%);mix-blend-mode:multiply;transition:height 1s var(--sai)}
+.onda path{fill:var(--ciano)}
+.vento{right:16%;top:50%;width:clamp(74px,17vw,150px);height:auto;mix-blend-mode:multiply;transform:translate(50%,-50%) rotate(var(--va,0deg)) scale(var(--vs,1));transition:transform 1s var(--sai)}
+.vento path{fill:var(--escarlate)}
+.cartaz[data-liso] .vento{display:none}
+.mira{width:22px;height:22px;color:var(--preto)}
+.mira:nth-of-type(1){left:10px;top:10px}.mira:nth-of-type(2){right:10px;top:10px}.mira:nth-of-type(3){left:10px;bottom:10px}.mira:nth-of-type(4){right:10px;bottom:10px}
+.cartaz-txt{inset:0;padding:44px var(--borda) 0;z-index:2}
+.faixa{display:inline-block;background:var(--preto);color:var(--papel);font:700 clamp(.9rem,3.2vw,1.15rem)/1.15 var(--rot);text-transform:uppercase;letter-spacing:.08em;padding:8px 12px;text-decoration:none}
+a.faixa{padding:14px 12px}
+@media (hover:hover){a.faixa:hover{background:var(--escarlate);color:var(--preto)}}
+.ver{position:relative;font:400 min(calc(clamp(4.2rem,21vw,11rem)*var(--k)),calc((100vw - 2*var(--borda))/(var(--n,8)*var(--cw))))/.94 var(--display);text-transform:uppercase;margin-top:16px;max-width:calc(var(--cw)*10.6em);text-wrap:balance}
+.ver::before{content:attr(data-t);position:absolute;left:var(--drift,0px);top:calc(var(--drift,0px)*.7);color:var(--ciano);mix-blend-mode:multiply;z-index:-1;transition:left .8s var(--sai),top .8s var(--sai)}
+html[data-rota=home] .ver{max-width:calc(var(--cw)*9.6em)}
+
+.barras{display:grid;gap:0;padding:0 var(--borda);border-bottom:2px solid var(--preto)}
+.barras li{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid rgba(20,34,43,.25)}
+.barras li:first-child{border-top:0}
+.barras i{flex:none;width:34px;height:14px;align-self:center}
+.barras b{font:700 1rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em;min-width:4.6em}
+
+.folha{max-width:1180px;margin:0 auto;padding:clamp(44px,9vw,88px) var(--borda) 0}
+.folha :is(h1,h2){position:relative;font:400 clamp(2.16rem,9vw,4.14rem)/1 var(--display);text-transform:uppercase;text-wrap:balance;padding-bottom:26px;margin-bottom:16px}
+.folha :is(h1,h2)::before,.folha :is(h1,h2)::after{content:"";position:absolute;bottom:0;height:10px;width:64px;mix-blend-mode:multiply}
+.folha :is(h1,h2)::before{left:0;background:var(--ciano)}
+.folha :is(h1,h2)::after{left:40px;background:var(--escarlate)}
+.folha h3{font:400 1.5rem/1.05 var(--display);text-transform:uppercase;margin-bottom:6px}
+.folha p{max-width:38em;text-wrap:pretty}
+.folha p+p{margin-top:8px}
+.acao{font:700 clamp(1.4rem,5.4vw,2.1rem)/1.15 var(--corpo);text-wrap:balance}
+.cru{font:700 .86rem/1.4 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+.placa{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;background:var(--preto);color:var(--papel);font:400 1.2rem/1 var(--display);text-transform:uppercase;text-decoration:none;margin-top:18px;transition:background-color .2s}
+@media (hover:hover){.placa:hover{background:var(--escarlate)}}
+.placa.clara{background:none;color:var(--preto);box-shadow:inset 0 0 0 2px var(--preto)}
+@media (hover:hover){.placa.clara:hover{background:var(--ambar)}}
+
+.niveis{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:20px;align-items:center}
+.niveis span{font:700 .9rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);margin-right:4px}
+.niveis button{min-height:44px;padding:0 10px;font:400 1.2rem/1 var(--display);text-transform:uppercase}
+.niveis button[aria-pressed=true],.regua li[aria-current],.rosa button[aria-pressed=true]{background:linear-gradient(transparent 14%,var(--ambar) 14% 86%,transparent 86%)}
+@media (hover:hover){.niveis button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
+
+/* hora a hora: barra ciano é o tamanho, vermelho por cima é o vento atrapalhando */
+.tiragem{display:flex;gap:2px;overflow-x:auto;margin:22px calc(var(--borda)*-1) 0;padding:0 var(--borda) 10px;scrollbar-width:thin;scrollbar-color:var(--preto) transparent}
+.tiragem li{flex:1 0 46px}
+.tiragem button{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding-top:4px}
+.barra{position:relative;width:26px;height:132px}
+.barra::before,.barra i{content:"";position:absolute;left:0;right:0;bottom:0}
+.barra::before{height:var(--bh);background:var(--ciano);transition:height .6s var(--sai)}
+.barra i{bottom:calc(var(--bh)*(1 - var(--r)));height:calc(var(--bh)*var(--r));background:var(--escarlate);mix-blend-mode:multiply}
+.tiragem b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font:700 1rem/1 var(--rot);font-variant-numeric:tabular-nums;transition:background-color .3s}
+.tiragem button[aria-pressed=true] b{background:var(--ambar)}
+@media (hover:hover){.tiragem button:hover b{box-shadow:inset 0 0 0 2px var(--preto)}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:.94rem}
+.leg span{display:inline-flex;align-items:center;gap:7px}
+.leg i{width:22px;height:12px}
+
+.provas{margin-top:18px;border-top:2px solid var(--preto)}
+.provas li{border-bottom:1px solid rgba(20,34,43,.3)}
+.provas button,.provas a{display:grid;grid-template-columns:6em auto minmax(0,1fr);align-items:center;gap:4px 12px;width:100%;padding:11px 6px;text-decoration:none;transition:background-color .2s}
+@media (hover:hover){.provas button:hover,.provas a:hover{background:rgba(0,180,230,.16)}}
+.provas button[aria-pressed=true]{background:var(--ambar)}
+.provas:not(.col){display:grid;grid-template-columns:fit-content(44%) auto minmax(0,1fr);column-gap:12px}
+.provas:not(.col) li,.provas:not(.col) a{display:grid;grid-template-columns:subgrid;grid-column:1/-1}
+.provas a b{font-size:clamp(1.1rem,5.4vw,1.4rem);overflow-wrap:anywhere}
+.provas b{font:400 1.4rem/1.05 var(--display);text-transform:uppercase}
+.provas b small{display:block;font:700 .8rem/1.3 var(--rot);letter-spacing:.08em;color:var(--cinza)}
+.provas button[aria-pressed=true] b small{color:var(--preto)}
+.provas b{grid-row:1/span 2}
+.provas .tom{align-self:end;margin-bottom:.28em}
+.provas span{font-weight:700;line-height:1.2;align-self:end}
+.provas em{grid-column:3;align-self:start;font-style:normal;font-size:.94rem;line-height:1.25}
+.provas :is(a,button):not(:has(em)) :is(.tom,span){grid-row:1/span 2;align-self:center;margin-bottom:0}
+.provas .longe b{color:var(--cinza)}
+.provas button[aria-pressed=true] b{color:var(--preto)}
+
+.duas{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(44px,9vw,88px)}
+.duas>*{min-width:0}
+.regua{display:flex;flex-wrap:wrap;gap:2px 4px;margin:4px 0 14px}
+.regua li{font:400 1.2rem/1 var(--display);text-transform:uppercase;padding:8px;color:var(--cinza)}
+.regua li[aria-current]{color:var(--preto)}
+.bussola{max-width:340px}
+.bussola svg{display:block;width:100%;height:auto;overflow:visible}
+.bussola text{font:400 22px var(--display);fill:var(--preto)}
+.bussola .rot{font:700 15px var(--rot);letter-spacing:.12em;fill:#fff}
+.bussola .rot~.rot{fill:var(--preto)}
+.bussola .seta{transform-origin:190px 190px;transform:rotate(var(--a));transition:transform .9s var(--sai)}
+.bussola [fill="#0a2a2c"]{fill:var(--preto)}.bussola [stroke="#0a2a2c"]{stroke:var(--preto)}
+.bussola [fill="#1aa0b6"]{fill:var(--ciano)}.bussola [fill="#1d7a55"]{fill:var(--verde)}
+.bussola [stroke="#2fd39a"]{stroke:var(--verde)}.bussola [stroke="#ffd447"]{stroke:var(--ambar)}.bussola [stroke="#ff8370"]{stroke:var(--escarlate)}.bussola [stroke="#f6e3ad"]{stroke:var(--papel)}
+.foto{background:var(--ciano);margin-top:6px}
+.foto canvas{display:block;width:100%;height:auto;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.3) brightness(1.12)}
+.link{font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
+@media (hover:hover){.link:hover{background:var(--ambar)}}
+.rosa{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px}
+.rosa button{min-width:46px;min-height:46px;text-align:center;font:700 1.05rem/1 var(--rot)}
+.fatos{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:22px}
+.fatos dt{font:700 .9rem/1.6 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+
+.tres{display:grid;gap:26px;margin-top:6px}
+.news{margin-top:18px;border-top:2px solid var(--preto)}
+.news li{padding:14px 0;border-bottom:1px solid rgba(20,34,43,.3);display:grid;gap:2px 18px}
+.news time{font:700 .9rem/1.6 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+.news a.fora{text-decoration:none}
+.news b{display:block;font:700 1.25rem/1.2 var(--corpo);text-wrap:balance}
+@media (hover:hover){.news a.fora:hover b{background:var(--ambar)}}
+.news small{display:inline-flex;align-items:center;gap:5px;font-size:.92rem;margin-top:3px}
+.news small svg{width:11px;height:11px}
+.news .mar{display:inline-block;padding:11px 0;font-size:.94rem;justify-self:start}
+.apoio{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:22px 0 4px}
+.apoio li{display:grid;place-items:center;min-height:92px;font:700 .9rem/1 var(--rot);text-transform:uppercase;letter-spacing:.1em;color:var(--cinza);
+  background:linear-gradient(var(--preto),var(--preto)) 0 0/14px 2px,linear-gradient(var(--preto),var(--preto)) 0 0/2px 14px,linear-gradient(var(--preto),var(--preto)) 100% 0/14px 2px,linear-gradient(var(--preto),var(--preto)) 100% 0/2px 14px,linear-gradient(var(--preto),var(--preto)) 0 100%/14px 2px,linear-gradient(var(--preto),var(--preto)) 0 100%/2px 14px,linear-gradient(var(--preto),var(--preto)) 100% 100%/14px 2px,linear-gradient(var(--preto),var(--preto)) 100% 100%/2px 14px;background-repeat:no-repeat}
+details summary{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;background:var(--preto);color:var(--papel);font:400 1.2rem/1 var(--display);text-transform:uppercase;cursor:pointer;list-style:none;margin-top:14px}
+details summary::-webkit-details-marker{display:none}
+@media (hover:hover){details summary:hover{background:var(--escarlate)}}
+details p{margin-top:10px!important}
+
+.busca{margin-top:26px;max-width:560px}
+.busca-rot{display:block;font:700 .92rem/1.3 var(--rot);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.busca-linha{display:flex;gap:0}
+.busca input{flex:1;min-width:0;height:52px;border:2px solid var(--preto);border-right:0;border-radius:0;background:transparent;color:var(--preto);font:500 1rem var(--corpo);padding:0 12px;caret-color:var(--escarlate)}
+.busca input::placeholder{color:var(--cinza)}
+.busca input:focus-visible{outline:0;background:#fff;box-shadow:inset 0 -4px 0 var(--ciano)}
+.busca-btn{flex:none;height:52px;padding:0 18px;background:var(--preto);color:var(--papel);font:700 .95rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em}
+@media (hover:hover){.busca-btn:hover{background:var(--escarlate);color:var(--preto)}}
+.busca-btn:disabled{opacity:.6;cursor:progress}
+.busca-msg{margin-top:10px!important;font-size:.96rem}
+.busca-res button{display:block;width:100%;padding:12px 4px;border-bottom:1px solid rgba(20,34,43,.3)}
+@media (hover:hover){.busca-res button:hover{background:var(--ambar)}}
+.busca-res span{color:var(--cinza);font-size:.92rem}
+
+.rodape{max-width:1180px;margin:0 auto;padding:clamp(56px,10vw,96px) var(--borda) 44px}
+.tintas{display:flex;height:16px;margin-bottom:16px;max-width:320px}
+.tintas i{flex:1}
+.tintas i:nth-child(1){background:var(--ciano)}.tintas i:nth-child(2){background:var(--verde)}.tintas i:nth-child(3){background:var(--ambar)}.tintas i:nth-child(4){background:#ff2a00}.tintas i:nth-child(5){background:var(--escarlate)}.tintas i:nth-child(6){background:var(--preto)}
+.rodape p{font-size:.92rem;color:var(--cinza);max-width:60em}
+.rodape p+p{margin-top:8px}
+
+@media (min-width:640px){
+  .so-largo{display:inline-block}
+  .tres{grid-template-columns:repeat(3,1fr);gap:32px}
+  .news li{grid-template-columns:5.2em minmax(0,1fr)}.news .mar{grid-column:2}
+  .apoio{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:880px){
+  .duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
+  .barras{grid-template-columns:repeat(3,1fr);gap:0 28px}.barras li{border-top:0}
+  .provas.col{columns:2;column-gap:56px;border-top:0}
+  .provas.col li{break-inside:avoid}.provas.col li:first-child,.provas.col li:nth-child(6){border-top:2px solid var(--preto)}
+  .cartaz-txt{padding-top:56px}
+  .vento{right:20%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="snapshot.js"></script>
+<script src="news.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+<script>
+"use strict";
+(function(){
+const T = window.TDO, U = T.u, esc = U.esc, C = T.copy;
+const X = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+const FORA = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const MIRA = '<svg class="mira" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1.4"/></svg>';
+const tom = t => `<i class="tom" data-tom="${t}"></i>`;
+const L = T.ui.url;
+const ufDe = p => p.uf || (String(p.cidade||"").match(/,\s*([A-Z]{2})$/)||[])[1] || "";
+const ESTADOS = {SP:"São Paulo",RJ:"Rio de Janeiro",SC:"Santa Catarina",PR:"Paraná",RS:"Rio Grande do Sul",ES:"Espírito Santo",BA:"Bahia",PE:"Pernambuco",AL:"Alagoas",RN:"Rio Grande do Norte",CE:"Ceará",SE:"Sergipe",PB:"Paraíba",MA:"Maranhão",PI:"Piauí",PA:"Pará",AP:"Amapá"};
+const ORDEM = ["SP","RJ","SC","PR","RS","ES","BA","PE","AL","RN","CE"];
+const linkPraia = c => `<li><a href="${c.url}">${esc(U.curto(c.nome))}<small>${esc(c.cidade.replace(/,\s*[A-Z]{2}$/,""))}</small></a></li>`;
+// todas as praias com página própria, por estado (só existe na versão publicada)
+const lista = () => `<dl class="mapa">${ORDEM.filter(uf => T.cat.some(c => c.uf===uf)).map(uf => `<div><dt>${ESTADOS[uf]}</dt><dd><ul>${T.cat.filter(c => c.uf===uf).map(linkPraia).join("")}</ul></dd></div>`).join("")}</dl>`;
+const mapa = () => !T.cat.length ? "" : `<section class="folha" id="praias"><h2>Previsão por praia</h2>
+  <p>Cada praia tem a sua página, com o veredito de agora, hora a hora e os próximos dias.</p>
+  ${lista()}</section>`;
+const vizinhas = p => { const l = T.cat.filter(c => c.uf===ufDe(p) && c.id!==p.id); return !l.length ? "" : `<section class="folha"><h2>Mais praias em ${esc(ESTADOS[ufDe(p)]||ufDe(p))}</h2>
+  <dl class="mapa"><div><dd><ul>${l.map(linkPraia).join("")}</ul></dd></div></dl><p style="margin-top:14px"><a class="link" href="${L.ancora("praias")}">Ver todas as praias</a></p></section>`; };
+const perguntas = p => `<section class="folha"><h2>Dúvidas sobre ${esc(U.curto(p.nome))}</h2>
+  <div class="tres">${T.faq(p).map(x => `<div><h3>${esc(x.q)}</h3><p>${esc(x.a)}</p></div>`).join("")}</div></section>`;
+const faixaPico = (p, quando) => `<h1 class="faixa"><span class="vh">Previsão de ondas em </span>${esc(p.nome)}<span class="vh">, ${esc(p.cidade||"")}</span>${quando?" · "+esc(quando):""}</h1>`;
+
+const topo = r => `<header class="topo">
+  <a class="marca" href="${L.home()}">Vale a queda?</a>
+  <nav aria-label="Seções">
+    <a href="${L.home()}"${r==="home"?' aria-current="page"':""}>Início</a>
+    <a href="${L.check()}"${r==="check"?' aria-current="page"':""}>Wavecheck</a>
+    <a class="so-largo" href="${L.ancora("noticias")}">Notícias</a>
+    <a class="so-largo" href="${L.ancora("patrocinio")}">Apoie</a>
+  </nav>
+</header>`;
+const praias = r => `<nav class="praias" aria-label="Seus picos"><ul data-keep="praias">${T.picos().map(p => {
+  const x = T.resumo(p.id), on = r==="check" && p.id===T.estado.pico;
+  return `<li><a href="${L.pico(p.id)}" data-pico="${p.id}"${on?' aria-current="true"':""} title="${x.semDados?"sem previsão":esc(x.ver.t)}">${tom(x.semDados?"":x.ver.tom)}${esc(U.curto(p.nome))}</a>${p.meu?`<button type="button" class="tira" data-rm="${p.id}" aria-label="Tirar ${esc(p.nome)} da lista">${X}</button>`:""}</li>`;
+}).join("")}</ul></nav>`;
+const niveis = () => `<div class="niveis" role="group" aria-label="Seu nível de surf"><span>Pra quem:</span>${Object.keys(T.NIVEIS).map(k =>
+  `<button type="button" data-nivel="${k}" aria-pressed="${T.estado.nivel===k}">${T.NIVEIS[k].rot}</button>`).join("")}</div>`;
+
+// quantas letras tem a linha mais comprida do título, quebrando em "lim": o CSS usa isso pra letra caber na tela
+function linhaMaior(t, lim){ let n = 0, l = 0; t.split(" ").forEach(p => { l = l && l+1+p.length<=lim ? l+1+p.length : p.length; n = Math.max(n, l); }); return Math.max(n, 5); }
+function cartaz(m, titulo, faixa, lim, tag){
+  const ok = m && !m.semDados, e = ok ? m.e : null;
+  let st = "", at = "";
+  if(ok){
+    const t = U.clamp((e.hora-m.nasceH)/Math.max(1, m.poeH-m.nasceH), 0, 1);
+    st = `--sx:${(14+72*t).toFixed(1)}%;--sy:${(56-38*Math.sin(Math.PI*t)).toFixed(1)}%;--oh:${U.clamp(14+e.fh/2.2*60,14,74).toFixed(1)}%;--va:${U.norm(e.de+180-m.pico.face).toFixed(0)}deg;--vs:${U.clamp(.7+e.vel/40,.7,1.45).toFixed(2)};--drift:${Math.round((1-e.v.f)*14)}px`;
+    at = (e.hora<m.nasceH || e.hora>m.poeH ? " data-noite" : "")+(e.v.tipo==="liso" ? " data-liso" : "")+(/chuva|garoa|temporal|pancada/i.test(m.fatos.ceu) ? ' data-ceu="chuva"' : "");
+  }
+  return `<div class="cartaz" style="${st}"${at}>${MIRA}${MIRA}${MIRA}${MIRA}
+    <i class="sol" aria-hidden="true"></i>
+    <svg class="onda" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V96C130 30 210 34 310 84S490 150 610 74 830 24 1000 86V300Z" opacity=".5"/><path d="M0 300V156C90 112 170 108 260 144S430 196 540 138 760 92 1000 152V300Z"/></svg>
+    <svg class="vento" viewBox="0 0 100 170" aria-hidden="true"><path d="M50 0L100 66H0Z"/><path d="M33 76H67V118H33Z"/><path d="M33 128H67V170H33Z"/></svg>
+    <div class="cartaz-txt">${faixa}<${tag||"h1"} class="ver" style="--n:${linhaMaior(titulo, lim||10)}" data-t="${esc(titulo)}">${esc(titulo)}</${tag||"h1"}></div>
+  </div>`;
+}
+const barras = m => m && !m.semDados ? `<ul class="barras" aria-label="As três tintas do cartaz">
+  <li><i style="background:var(--ciano)"></i><b>Onda</b><span>${esc(m.e.tam.curto)}, perto de ${U.fmt(m.e.fh,1)} m</span></li>
+  <li><i style="background:var(--escarlate)"></i><b>Vento</b><span>${esc(m.e.v.rot)}, ${U.fmt(m.e.vel,0)} km/h</span></li>
+  <li><i style="background:var(--ambar)"></i><b>Sol</b><span>${m.e.hora}h, ${esc(m.fatos.ceu)}</span></li></ul>` : "";
+const rodape = st => `<footer class="rodape"><div class="tintas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p>${esc(st)}</p><p>${C.fontes}</p></footer>`;
+
+function check(){
+  const m = T.modelo();
+  if(m.semDados) return topo("check")+praias("check")+`<main>${cartaz(null, T.carregando?"Carregando":"Sem sinal", faixaPico(m.pico, ""), 10, "p")}
+    <section class="folha"><p class="acao">${T.carregando?"Puxando a previsão desse pico.":"Não consegui puxar a previsão desse pico agora."}</p>${T.carregando?"":'<button type="button" class="placa" data-retry>Tentar de novo</button>'}${T.ui.buscaHTML({rotulo:"Puxar outra praia"})}</section></main>`;
+  const e = m.e, p = m.pico, t = m.trad, mexeu = T.estado.dia!=null || T.estado.hora!=null;
+  return topo("check")+praias("check")+`<main>
+  ${cartaz(m, m.ver.t, faixaPico(p, m.quando), 10, "p")}
+  ${barras(m)}
+  <section class="folha">
+    <p class="acao">${esc(m.ver.acao)}</p>
+    <p>${esc(m.frase)}</p>
+    ${niveis()}
+    ${mexeu?'<button type="button" class="placa clara" data-agora>Voltar pro agora</button>':""}
+  </section>
+
+  <section class="folha">
+    <h2>Hora a hora, ${esc(m.diaRot)}</h2>
+    <p><b>${esc(m.janelaTxt)}</b> Toque numa hora e o cartaz é impresso de novo.</p>
+    <ol class="tiragem" data-keep="horas">${m.horas.map(h => `<li><button type="button" data-hora="${h.i}" aria-pressed="${h.sel}" aria-label="${h.hora}h: ${esc(h.ver.t)}, ${esc(h.tam.txt)}, ${esc(h.v.rot)}">
+      <span class="barra" style="--bh:${Math.round(h.alt*100)}%;--r:${(1-h.v.f).toFixed(2)}"><i></i></span><b>${h.hora}h</b></button></li>`).join("")}</ol>
+    <p class="leg"><span><i style="background:var(--ciano)"></i>tamanho da onda</span><span><i style="background:#003a3d"></i>quanto o vento atrapalha</span><span><i style="background:var(--ambar);border-radius:50%;width:14px;height:14px"></i>a hora escolhida</span></p>
+  </section>
+
+  <section class="folha">
+    <h2>Os próximos dias</h2>
+    <ol class="provas col">${m.dias.map(d => { const r = d.rot.split(" · "); return `<li><button type="button" data-dia="${d.k}" aria-pressed="${d.sel}"${d.longe?' class="longe"':""}>
+      <b>${esc(r[0])}<small>${esc(r[1]||"")}</small></b>${tom(d.ver.tom)}<span>${esc(d.ver.t)}</span><em>${esc(d.top.tam.curto)}, ${U.fmt(d.top.fh,1)} m, ${esc(d.janelaTxt)}${d.longe?". Tendência, pode mudar":""}</em></button></li>`; }).join("")}</ol>
+  </section>
+
+  <section class="folha duas">
+    <div><h2>${esc(t.vento.grande)}</h2><p><b>${esc(m.bussolaFrase)}</b></p><p>${esc(t.vento.explica)}</p><p class="cru">${esc(t.vento.cru)}</p></div>
+    <div class="bussola">${T.bussola(p, e)}</div>
+  </section>
+
+  <section class="folha duas">
+    <div><h2>${esc(t.tam.grande)}</h2>
+      <ol class="regua" aria-label="Régua do tamanho da onda">${t.tam.regua.map((x,i) => `<li${i===t.tam.i?' aria-current="true"':""}>${x}</li>`).join("")}</ol>
+      <p>${esc(t.tam.explica)}</p><p class="cru">${esc(t.tam.cru)}</p></div>
+    <div><h2>Swell ${esc(t.swell.grande.toLowerCase())}</h2><p>${esc(t.swell.explica)}</p><p class="cru">${esc(t.swell.cru)}</p></div>
+  </section>
+
+  <section class="folha">
+    <h2>Chegando na areia</h2>
+    <div class="foto"><canvas data-cena width="1200" height="520" role="img" aria-label="Desenho do mar: ${esc(m.cenaTexto)}"></canvas></div>
+    <p style="margin-top:14px">${esc(m.cenaTexto)}</p>
+    <p>É um desenho montado com a previsão, não uma foto. <a class="link" href="${m.camUrl}" target="_blank" rel="noopener">Procurar câmera ao vivo de ${esc(U.curto(p.nome))} no YouTube</a></p>
+  </section>
+
+  <section class="folha duas">
+    <div><h2>A cola de ${esc(U.curto(p.nome))}</h2>
+      <p>A praia olha pra <b>${m.cola.olha}</b>, então o terral vem de <b>${m.cola.vem}</b>.</p>
+      <p class="cru">vento bom: ${m.cola.bons.join(" · ")}<br>vento ruim: ${m.cola.ruins.join(" · ")}</p>
+      ${p.fundo?`<p><b>Fundo:</b> ${esc(p.fundo)}. ${esc(p.onda)}</p><p>${esc(p.quem)}</p>`:""}
+      ${p.auto && !p.meu?"<p>A direção dessa praia foi calculada pelo desenho da costa no mapa.</p>":""}
+      ${p.meu?`<p>${p.auto?"Calculei pra onde a praia olha pelo relevo da costa.":"Você ajustou a direção na mão."} Se a seta do vento parecer errada, escolhe a direção certa:</p>
+        <div class="rosa" role="group" aria-label="Pra onde a praia olha">${T.ROSA.map((x,i) => `<button type="button" data-face="${i*45}" aria-pressed="${i===m.cola.olhaI}">${x}</button>`).join("")}</div>`:""}
+    </div>
+    <div>${T.ui.buscaHTML({rotulo:"Puxar outra praia"})}
+      <dl class="fatos"><dt>Água</dt><dd>${m.fatos.agua}°, ${esc(m.fatos.roupa)}</dd><dt>Ar</dt><dd>${m.fatos.ar}°, ${esc(m.fatos.ceu)}</dd><dt>Sol</dt><dd>${m.fatos.nasce} às ${m.fatos.poe}</dd></dl></div>
+  </section>
+  ${perguntas(p)}
+  ${vizinhas(p)}
+  </main>${rodape(m.status.texto)}`;
+}
+
+function home(){
+  const rk = T.ranking(), st = rk.find(x => !x.semDados) || null;
+  return topo("home")+praias("home")+`<main>
+  ${cartaz(st, "Vale a queda?", st?`<a class="faixa" href="${L.pico(st.pico.id)}" data-pico="${st.pico.id}">Agora em ${esc(U.curto(st.pico.nome))}: ${esc(st.ver.t)}</a>`:"", 9)}
+  ${barras(st)}
+  <section class="folha">
+    <p class="acao">${C.tagline}</p>
+    <p>${C.projeto}</p>
+    <a class="placa" href="${L.check()}">Abrir o wavecheck</a>
+  </section>
+
+  <section class="folha" id="wavecheck">
+    <h2>${C.check}</h2>
+    <p>${C.checkChamada} Do melhor pro pior agora:</p>
+    <ol class="provas">${rk.map(x => `<li><a href="${L.pico(x.pico.id)}" data-pico="${x.pico.id}"><b>${esc(U.curto(x.pico.nome))}<small>${esc(x.pico.cidade)}</small></b>${tom(x.semDados?"":x.ver.tom)}<span>${x.semDados?"sem previsão":esc(x.ver.t)}</span>${x.semDados?"":`<em>${esc(x.e.tam.curto)}, ${esc(x.e.v.rot)}</em>`}</a></li>`).join("")}</ol>
+    ${niveis()}
+    ${T.ui.buscaHTML()}
+  </section>
+
+  ${mapa()}
+
+  <section class="folha"><h2>Como a gente lê o mar</h2>
+    <div class="tres">${C.como.map(x => `<div><h3>${x.t}</h3><p>${x.d}</p></div>`).join("")}</div>
+  </section>
+
+  <section class="folha" id="noticias">
+    <h2>${C.noticiasTitulo}</h2><p>${C.noticiasSub}</p>
+    <ul class="news">${T.noticias.map(n => `<li><time datetime="${n.data}">${T.ui.dataCurta(n.data)}</time><a class="fora" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.t)}</b><small>Fonte: ${esc(n.fonte)} ${FORA}</small></a>${n.pico?`<a class="link mar" href="${L.pico(n.pico)}" data-pico="${n.pico}">Ver como tá o mar lá agora</a>`:""}</li>`).join("")}</ul>
+  </section>
+
+  <section class="folha" id="patrocinio">
+    <h2>${C.patroTitulo}</h2><p>${C.patroTexto}</p>
+    <ul class="apoio" aria-label="Espaços de apoio livres"><li>Sua marca</li><li>Sua marca</li><li>Sua marca</li><li>Sua marca</li></ul>
+    <details><summary>${C.patroCta}</summary><p>${C.patroAviso}</p></details>
+  </section>
+
+  <section class="folha"><h2>Dicionário do pico</h2>
+    <dl class="tres" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">${C.glossario.map(g => `<div><dt><h3>${g.t}</h3></dt><dd>${g.d}</dd></div>`).join("")}</dl>
+  </section>
+  </main>${rodape(st?st.status.texto:"Sem previsão carregada.")}`;
+}
+
+T.ui.montar({home, check, partes:{topo, rodape, lista}});
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
