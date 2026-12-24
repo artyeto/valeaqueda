@@ -237,7 +237,7 @@ details p{margin-top:10px!important}
 .shaka{position:fixed;top:-56px;z-index:19;font-size:36px;line-height:1;pointer-events:none;animation:cair var(--t,3s) linear forwards}
 @keyframes cair{to{transform:translateY(calc(100vh + 90px)) rotate(var(--g,180deg))}}
 
-/* joguinho da home ("Foge do maral"): brincadeira, não é previsão. Durante a partida o toque na tela do jogo não rola a página */
+/* joguinho da home ("Foge do tubarão"): brincadeira, não é previsão. Durante a partida o toque na tela do jogo não rola a página */
 .jogo{margin-top:22px;border-top:2px solid var(--preto);border-bottom:2px solid var(--preto)}
 .jogo canvas{display:block;width:100%;height:clamp(240px,56vw,420px);touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .jogo[data-jogando] canvas{touch-action:none}
@@ -415,23 +415,23 @@ function check(){
   </main>${rodape(m.status.texto)}`;
 }
 
-/* ---------- joguinho da home: "Foge do maral". Brincadeira, não é previsão, e o texto da seção diz isso.
-   Segura (dedo, mouse, espaço ou seta pra cima) pra subir a onda, solta pra descer. Rajada escarlate derruba, sol âmbar vale +20 m.
-   As tintas seguem o cartaz: ciano é onda, escarlate é vento, âmbar é sol. O estado mora aqui fora porque a página é redesenhada
+/* ---------- joguinho da home: "Foge do tubarão". Brincadeira, não é previsão, e o texto da seção diz isso.
+   Segura (dedo, mouse, espaço ou seta pra cima) pra subir a onda, solta pra descer. Tubarão derruba, sol âmbar vale +20 m.
+   As tintas seguem o cartaz: ciano é onda, âmbar é sol; surfista e tubarão vão em preto. O estado mora aqui fora porque a página é redesenhada
    a cada atualização da previsão: a tela nova é achada pelo id a cada quadro e o texto em volta é escrito a partir do estado. ---------- */
-const JG = {estado:"parado", y:220, vy:0, t:0, rol:0, vel:230, extra:0, raj:[], sois:[], mais:[], prox:1.1, proxSol:2, seg:false, ult:0, rec:0, fim:null, fimEm:0, W:640};
+const JG = {estado:"parado", y:220, vy:0, t:0, rol:0, dist:0, vel:170, extra:0, tub:[], sois:[], mais:[], prox:2.2, proxSol:2, seg:false, ult:0, rec:0, fim:null, fimEm:0, W:640};
 try{ JG.rec = Math.max(0, parseInt(localStorage.getItem("tdo:jogo:v1"),10) || 0); }catch(e){}
 const JY0 = 122, JY1 = 322, J_PAPEL = "#f7f7f2", J_PRETO = "#14222b";
-const jMetros = () => Math.floor(JG.rol/30) + JG.extra;
+const jMetros = () => Math.floor(JG.dist/30) + JG.extra;
 const jVer = m => m<60 ? "Flat" : m<180 ? "Só na saudade" : m<400 ? "Dá pra brincar" : m<800 ? "Vale a queda" : "Clássico";
 const jBotao = () => JG.estado==="jogando" ? "Recomeçar" : JG.estado==="fim" ? "Jogar de novo" : "Jogar";
 const jPlacar = () => JG.estado==="jogando" ? "Valendo! Segura pra subir, solta pra descer."
-  : JG.estado==="fim" ? `Vaca! Você surfou ${JG.fim.m} m. Veredito do jogo: ${jVer(JG.fim.m)}.${JG.fim.novo ? " Recorde novo!" : ` Seu recorde: ${JG.rec} m.`}`
+  : JG.estado==="fim" ? `Nhac! Você surfou ${JG.fim.m} m. Veredito do jogo: ${jVer(JG.fim.m)}.${JG.fim.novo ? " Recorde novo!" : ` Seu recorde: ${JG.rec} m.`}`
   : JG.rec ? `Seu recorde: ${JG.rec} m.` : "Ainda sem recorde. Bora?";
 const jogoHTML = () => `<section class="folha" id="jogo">
-    <h2>Foge do maral</h2>
-    <p>Joguinho pra matar o tempo quando o mar tá flat. Segura o dedo na tela (ou a barra de espaço) pra subir a onda e solta pra descer. Desvia das rajadas de maral e pega os sóis. É só brincadeira: não tem nada a ver com a previsão.</p>
-    <div class="jogo"${JG.estado==="jogando"?" data-jogando":""}><canvas id="jogo-tela" role="img" aria-label="Jogo Foge do maral: um surfista numa onda desviando de rajadas de vento"></canvas></div>
+    <h2>Foge do tubarão</h2>
+    <p>Joguinho pra matar o tempo quando o mar tá flat. Segura o dedo na tela (ou a barra de espaço) pra subir a onda e solta pra descer. Desvia dos tubarões e pega os sóis. É só brincadeira: não tem nada a ver com a previsão.</p>
+    <div class="jogo"${JG.estado==="jogando"?" data-jogando":""}><canvas id="jogo-tela" role="img" aria-label="Jogo Foge do tubarão: um surfista numa onda desviando de tubarões"></canvas></div>
     <div class="jogo-pe"><button type="button" class="placa" data-jogo>${jBotao()}</button><p id="jogo-placar" role="status">${jPlacar()}</p></div>
   </section>`;
 function jOnda(x, W, base, amp, off, cor){
@@ -439,9 +439,14 @@ function jOnda(x, W, base, amp, off, cor){
   for(let px=0; px<=W+16; px+=16) x.lineTo(px, base + amp*Math.sin((px+off)/74) + amp*.5*Math.sin((px+off)/29));
   x.lineTo(W+16,360); x.closePath(); x.fill();
 }
-function jRajada(x, gx, gy){   // seta de vento apontando pra esquerda, como a do cartaz
-  x.fillStyle = "#ff3d2e"; x.beginPath(); x.moveTo(gx-20,gy); x.lineTo(gx+12,gy-18); x.lineTo(gx+12,gy+18); x.closePath(); x.fill();
-  x.fillRect(gx+18,gy-7,14,14); x.fillRect(gx+38,gy-7,14,14);
+function jTubarao(x, gx, gy){   // tubarão nadando pra esquerda, em preto; o rabo balança conforme ele avança
+  const r = Math.sin(gx/16)*3;
+  x.fillStyle = J_PRETO;
+  x.beginPath(); x.moveTo(gx-38,gy+2); x.quadraticCurveTo(gx-10,gy-17,gx+22,gy-5); x.lineTo(gx+41,gy-16+r); x.lineTo(gx+34,gy+r*.4); x.lineTo(gx+41,gy+14+r); x.lineTo(gx+22,gy+4); x.quadraticCurveTo(gx-8,gy+15,gx-38,gy+2); x.fill();
+  x.beginPath(); x.moveTo(gx-7,gy-10); x.lineTo(gx+9,gy-27); x.lineTo(gx+13,gy-7); x.fill();   // barbatana de cima
+  x.beginPath(); x.moveTo(gx-9,gy+8); x.lineTo(gx+3,gy+21); x.lineTo(gx+7,gy+7); x.fill();      // barbatana de baixo
+  x.fillStyle = J_PAPEL; x.beginPath(); x.arc(gx-24,gy-3,2.2,0,Math.PI*2); x.fill();           // olho
+  x.strokeStyle = J_PAPEL; x.lineWidth = 1.6; x.lineCap = "round"; x.beginPath(); x.moveTo(gx-33,gy+4.5); x.lineTo(gx-21,gy+6.5); x.stroke();   // boca
 }
 function jSurfista(x, sx, sy, ang){
   x.save(); x.translate(sx,sy); x.rotate(ang); x.lineCap = "round"; x.lineJoin = "round";
@@ -467,7 +472,7 @@ function jPinta(){
   x.globalCompositeOperation = "source-over";
   const parado = JG.estado==="parado";
   x.fillStyle = "#ffb000"; (parado ? [{x:W*.6,y:150}] : JG.sois).forEach(s => { x.beginPath(); x.arc(s.x,s.y,13,0,Math.PI*2); x.fill(); });
-  (parado ? [{x:W*.8,y:212}] : JG.raj).forEach(g => jRajada(x, g.x, g.y));
+  (parado ? [{x:W*.8,y:212}] : JG.tub).forEach(g => jTubarao(x, g.x, g.y));
   jSurfista(x, sx, JG.y, Math.max(-.4, Math.min(.4, JG.vy/700)));
   x.fillStyle = J_PRETO; x.textBaseline = "top"; x.textAlign = "left"; letra(24,400); x.fillText((parado ? 0 : jMetros())+" m", f(14), f(12));
   if(JG.rec){ x.textAlign = "right"; letra(13,700); x.fillText("RECORDE "+JG.rec+" M", W-f(14), f(18)); }
@@ -483,7 +488,7 @@ function jPinta(){
     letra(15,700); const lw = Math.max(x.measureText(res).width+f(28), f(190))+f(32), alto = 190-f(64);
     x.fillStyle = J_PRETO; x.fillRect(W/2-lw/2-f(2), alto-f(2), lw+f(4), f(132));
     x.fillStyle = J_PAPEL; x.fillRect(W/2-lw/2, alto, lw, f(128));
-    x.fillStyle = J_PRETO; x.textAlign = "center"; x.textBaseline = "middle"; letra(40,400); x.fillText("VACA!", W/2, alto+f(32));
+    x.fillStyle = J_PRETO; x.textAlign = "center"; x.textBaseline = "middle"; letra(40,400); x.fillText("NHAC!", W/2, alto+f(32));
     placa(res, alto+f(76), 15);
     x.fillStyle = J_PRETO; letra(12,700); x.fillText("TOCA PRA IR DE NOVO", W/2, alto+f(110));
   }
@@ -501,25 +506,25 @@ function jFim(){
 }
 function jPasso(agora){
   const dt = Math.min(.05, Math.max(0, (agora-JG.ult)/1000)); JG.ult = agora;
-  const W = JG.W, sx = Math.min(120, W*.24);
-  JG.t += dt; JG.vel = Math.min(480, 230+JG.t*6); JG.rol += JG.vel*dt;
+  const W = JG.W, sx = Math.min(120, W*.24), esc = Math.max(.75, Math.min(1, W/720));   // em tela estreita tudo anda mais devagar: o tempo de reação fica parecido
+  JG.t += dt; JG.vel = Math.min(360, 170+JG.t*2.5); JG.rol += JG.vel*esc*dt; JG.dist += JG.vel*dt;
   JG.vy = Math.max(-330, Math.min(330, JG.vy + (JG.seg ? -1500 : 1300)*dt)); JG.y += JG.vy*dt;
   if(JG.y<JY0){ JG.y = JY0; JG.vy = 0; }
   if(JG.y>JY1){ JG.y = JY1; JG.vy = 0; }
   const cy = JG.y-16;   // meio do corpo do surfista
   JG.prox -= dt;
-  if(JG.prox<=0){   // quase metade das rajadas vem na altura de quem tá parado; depois de um tempo vêm em dupla, sempre com vão pra passar
-    const y = Math.random()<.4 ? cy : JY0-20+Math.random()*(JY1-JY0+10);
-    JG.raj.push({x:W+30, y});
-    if(JG.t>18 && Math.random()<.35) JG.raj.push({x:W+30+Math.random()*60, y:y+(y>210?-1:1)*(120+Math.random()*50)});
-    JG.prox = Math.max(.5, 1.2-JG.t*.012)*(.8+Math.random()*.4);
+  if(JG.prox<=0){   // um em cada cinco tubarões vem na altura de quem tá parado; depois de um tempo vêm em dupla, sempre com vão pra passar
+    const y = Math.random()<.18 ? cy : JY0-20+Math.random()*(JY1-JY0+10);
+    JG.tub.push({x:W+45, y});
+    if(JG.t>48 && Math.random()<.2) JG.tub.push({x:W+45+Math.random()*60, y:y+(y>210?-1:1)*(120+Math.random()*50)});
+    JG.prox = Math.max(.9, 2.1-JG.t*.009)*(.8+Math.random()*.4);
   }
   JG.proxSol -= dt;
   if(JG.proxSol<=0){ JG.sois.push({x:W+20, y:JY0-10+Math.random()*(JY1-JY0)}); JG.proxSol = 1.8+Math.random()*1.6; }
-  JG.raj = JG.raj.filter(g => (g.x -= (JG.vel+70)*dt) > -70);
-  JG.sois = JG.sois.filter(s => { s.x -= JG.vel*dt; if(Math.hypot(s.x-sx, s.y-cy)<30){ JG.extra += 20; JG.mais.push({x:s.x, y:s.y-24, v:1}); return false; } return s.x>-20; });
+  JG.tub = JG.tub.filter(g => (g.x -= (JG.vel+22)*esc*dt) > -70);
+  JG.sois = JG.sois.filter(s => { s.x -= JG.vel*esc*dt; if(Math.hypot(s.x-sx, s.y-cy)<34){ JG.extra += 20; JG.mais.push({x:s.x, y:s.y-24, v:1}); return false; } return s.x>-20; });
   JG.mais = JG.mais.filter(m => { m.y -= 40*dt; return (m.v -= dt*1.4) > 0; });
-  if(JG.raj.some(g => Math.hypot(g.x-sx, g.y-cy)<26)) jFim();
+  if(JG.tub.some(g => Math.hypot(sx-Math.max(g.x-22, Math.min(g.x+14, sx)), g.y-cy)<17)) jFim();   // só o miolo do tubarão derruba: focinho e rabo passam raspando
 }
 function jQuadro(t){
   if(JG.estado!=="jogando") return;
@@ -529,7 +534,7 @@ function jQuadro(t){
 }
 function jComeca(){
   const rodando = JG.estado==="jogando";
-  Object.assign(JG, {estado:"jogando", y:220, vy:0, t:0, rol:0, vel:230, extra:0, raj:[], sois:[], mais:[], prox:1.1, proxSol:2, seg:false, fim:null, ult:performance.now()});
+  Object.assign(JG, {estado:"jogando", y:220, vy:0, t:0, rol:0, dist:0, vel:170, extra:0, tub:[], sois:[], mais:[], prox:2.2, proxSol:2, seg:false, fim:null, ult:performance.now()});
   jDom(); jPinta();
   if(!rodando) requestAnimationFrame(jQuadro);
 }
