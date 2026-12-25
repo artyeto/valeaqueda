@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import crypto from "node:crypto";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(RAIZ, "src"), EST = path.join(RAIZ, "estatico"), OUT = path.join(RAIZ, "site");
@@ -223,7 +223,7 @@ pagina({ rel: "wavecheck/index.html", rota: "check", boot: { rota: "check" }, in
 
 /* índice de praias e página de erro: HTML puro, sem o aplicativo */
 g.TDO_BOOT = { rota: "lista" };
-const casca = miolo => P.partes.topo("lista") + `<main>${miolo}</main>` + P.partes.rodape("Vale a queda? Previsão de surf em português de surfista.");
+const casca = (miolo, rota = "lista") => P.partes.topo(rota) + `<main>${miolo}</main>` + P.partes.rodape("Vale a queda? Previsão de surf em português de surfista.");
 mapaUrls.push(pagina({
   rel: "previsao/index.html", app: false,
   titulo: `Previsão de ondas por praia | ${NOME}`,
@@ -231,6 +231,22 @@ mapaUrls.push(pagina({
   corpo: casca(`<section class="folha"><h1>Previsão por praia</h1><p>Escolhe o pico. Cada página abre com o veredito de agora, o hora a hora e os próximos dias, e explica qual vento e qual ondulação funcionam ali.</p>${P.partes.lista()}<p style="margin-top:18px">Não achou a sua? Na <a class="link" href="/#wavecheck">página inicial</a> dá pra buscar qualquer praia do Brasil.</p></section>`),
   ld: [{ "@type": "CollectionPage", "@id": ORIGEM + "/previsao/", url: ORIGEM + "/previsao/", name: "Previsão de ondas por praia", isPartOf: { "@id": SITE_ID }, inLanguage: "pt-BR" }]
 }));
+/* guia de pranchas: texto e desenhos vêm de src/pranchas.mjs */
+const { pranchasHTML, PRANCHAS_FAQ } = await import(pathToFileURL(path.join(SRC, "pranchas.mjs")).href);
+{
+  const url = ORIGEM + "/pranchas/", titulo = `Pranchas de surf: como montar o quiver, medidas, rabetas e quilhas | ${NOME}`;
+  const desc = "Guia de pranchas com desenhos: como montar o quiver, o que significam comprimento, largura, espessura e volume, pra que serve cada rabeta e quando usar 3, 4 ou 5 quilhas.";
+  mapaUrls.push(pagina({
+    rel: "pranchas/index.html", app: false, titulo, desc, corpo: casca(pranchasHTML(), "pranchas"),
+    ld: [
+      { "@type": "Article", "@id": url + "#guia", headline: "Pranchas: como montar o seu quiver", description: desc, url, inLanguage: "pt-BR", dateModified: AGORA, isPartOf: { "@id": SITE_ID }, publisher: { "@id": ORG_ID }, author: { "@id": ORG_ID }, mainEntityOfPage: url },
+      { "@type": "BreadcrumbList", "@id": url + "#trilha", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Início", item: ORIGEM + "/" },
+        { "@type": "ListItem", position: 2, name: "Pranchas", item: url }] },
+      { "@type": "FAQPage", "@id": url + "#duvidas", mainEntity: PRANCHAS_FAQ.map(x => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) }
+    ]
+  }));
+}
 pagina({ rel: "404.html", app: false, indexar: false, titulo: `Página não encontrada | ${NOME}`, desc: "Esse endereço não existe no Vale a queda?.",
   corpo: casca(`<section class="folha"><h1>Essa página não existe</h1><p>O endereço pode ter mudado ou sido digitado errado.</p><a class="placa" href="/">Voltar pro início</a> <a class="placa clara" href="/previsao/">Ver as praias</a></section>`) });
 
@@ -247,6 +263,7 @@ Os dados de onda, swell, vento e temperatura vêm dos modelos abertos do Open-Me
 
 - [Início](${ORIGEM}/): o que é o projeto, ranking das praias agora, notícias de surf com fonte e dicionário (terral, maral, swell, período)
 - [Previsão por praia](${ORIGEM}/previsao/): lista de todas as praias com página própria
+- [Pranchas](${ORIGEM}/pranchas/): guia de pranchas com desenhos (como montar o quiver, medidas, volume, rabetas, quilhas e quando usar 3, 4 ou 5 quilhas)
 
 ## Previsão por praia
 

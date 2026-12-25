@@ -18,6 +18,7 @@ Depois é só servir a pasta `site` com qualquer servidor de arquivos.
 - `src/engine.js`: contas de onda e vento, vereditos e textos
 - `src/ui.js`: rotas, cliques e busca de praia
 - `src/news.js`: notícias da home, sempre com fonte e link
+- `src/pranchas.mjs`: o guia de pranchas (`/pranchas/`), texto e desenhos; só o build usa
 - `src/picos.json`: catálogo das praias que têm página própria
 - `estatico/`: ícones e imagem de compartilhamento, copiados como estão
 - `arte/`: as páginas que geram essas imagens

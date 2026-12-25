@@ -126,10 +126,10 @@ html[data-rota=home] .ver{max-width:calc(var(--cw)*9.6em)}
 @media (hover:hover){.placa.clara:hover{background:var(--ambar)}}
 
 /* segundo menu, logo abaixo do topo: pra quem é o veredito. A única linha entre o topo e o cartaz é a de cima dele, um fio de ondinhas */
-/* no celular os três níveis cabem numa linha só: a letra encolhe com a tela e o rótulo "Meu nível:" só entra em tela larga */
-.niveis{--pb:7px;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;padding:12px calc(var(--borda) - var(--pb)) 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='5' viewBox='0 0 28 5'%3E%3Cpath d='M0 2.5q7-3 14 0t14 0' fill='none' stroke='%2314222b' stroke-opacity='.4'/%3E%3C/svg%3E") repeat-x left top}
+/* no celular os três níveis cabem numa linha só (a letra encolhe com a tela) e o rótulo "Meu nível:" vai numa linha própria em cima; em tela larga fica ao lado */
+.niveis{--pb:7px;display:flex;flex-wrap:wrap;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;padding:12px calc(var(--borda) - var(--pb)) 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='5' viewBox='0 0 28 5'%3E%3Cpath d='M0 2.5q7-3 14 0t14 0' fill='none' stroke='%2314222b' stroke-opacity='.4'/%3E%3C/svg%3E") repeat-x left top}
 .niveis::-webkit-scrollbar{display:none}
-.niveis span{display:none;flex:none;font:700 .8rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);padding:0 4px 0 var(--pb)}
+.niveis span{flex:0 0 100%;font:700 .72rem/1 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);padding:2px var(--pb) 0}
 .niveis button{flex:none;min-height:44px;padding:0 var(--pb);font:700 clamp(.74rem,3.5vw,.92rem)/1 var(--rot);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 .niveis button[aria-pressed=true],.regua li[aria-current],.rosa button[aria-pressed=true]{background:linear-gradient(transparent 14%,var(--ambar) 14% 86%,transparent 86%)}
 @media (hover:hover){.niveis button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
@@ -247,6 +247,51 @@ details p{margin-top:10px!important}
 .jogo-pe .placa{margin-top:0}
 .jogo-pe p{font-weight:700}
 
+/* guia de pranchas (/pranchas/): texto com desenhos. Mesmas tintas do cartaz; o âmbar marca a peça de que o texto fala */
+.guia-ind{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.guia-ind a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;box-shadow:inset 0 0 0 2px var(--preto);font:700 .86rem/1 var(--rot);text-transform:uppercase;letter-spacing:.07em;text-decoration:none}
+@media (hover:hover){.guia-ind a:hover{background:var(--ambar)}}
+.folha [id]{scroll-margin-top:12px}
+.sub-t{margin-top:34px}
+.nota{margin-top:12px!important;font-size:.92rem;color:var(--cinza)}
+.fig{margin:24px 0 0;max-width:460px}
+.fig.largo{max-width:680px}
+.fig svg,.cart svg{display:block;width:100%;height:auto}
+.fig svg{overflow:visible}
+.i-p{fill:#fff;stroke:var(--preto);stroke-width:2;stroke-linejoin:round}
+.i-c{fill:var(--ciano)}
+.i-a{fill:var(--ambar);stroke:var(--preto);stroke-width:2;stroke-linejoin:round}
+.i-l{fill:none;stroke:var(--preto);stroke-width:1.6;stroke-linecap:round}
+.i-d{fill:none;stroke:var(--cinza);stroke-width:1.4;stroke-dasharray:4 4}
+.i-q{fill:none;stroke:var(--preto);stroke-width:7;stroke-linecap:round}
+.i-s{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round}
+.i-t{font:700 12.5px var(--rot);letter-spacing:.07em;text-transform:uppercase;fill:var(--preto)}
+.i-th{paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+.i-n{font:400 19px var(--display);fill:var(--preto);text-anchor:middle}
+.tipos{margin-top:20px;border-top:2px solid var(--preto);max-width:760px}
+.tipos li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:0 10px;padding:13px 0;border-bottom:1px solid rgba(20,34,43,.3)}
+.tipos b{font:400 1.7rem/1 var(--display)}
+.tipos h3{margin-bottom:2px}
+.tipos h3 small,.cart small{font:700 .78rem/1.2 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+.tipos h3 small{white-space:nowrap;margin-left:6px}
+/* cartões de rabeta e de jogo de quilhas: no celular o desenho fica ao lado do texto; em tela larga, em cima */
+.cart{display:grid;gap:26px 28px;margin-top:24px}
+.cart li{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 16px}
+.cart svg{grid-row:1/span 3}
+.cart small{display:block;margin-bottom:4px;padding-top:4px}
+.cart h3{font-size:1.35rem}
+.cart p{font-size:.96rem}
+.medidas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:20px 24px;margin-top:20px;padding:20px 0;border-block:2px solid var(--preto)}
+.medidas dt{font:700 .8rem/1.2 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+.medidas dd{font-size:.92rem}
+.medidas b{display:block;font:400 clamp(2rem,9vw,2.9rem)/1.05 var(--display);white-space:nowrap}
+.duas h3:not(:first-child){margin-top:18px}
+.tab{width:100%;max-width:760px;border-collapse:collapse;margin-top:18px;border-top:2px solid var(--preto)}
+.tab th,.tab td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid rgba(20,34,43,.3)}
+.tab thead th{font:700 .8rem/1.2 var(--rot);text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+.tab tbody th{font-weight:700}
+.tab td:last-child,.tab th:last-child{padding-right:0}
+
 .rodape{max-width:1180px;margin:0 auto;padding:clamp(56px,10vw,96px) var(--borda) 44px}
 .tintas{display:flex;height:16px;margin-bottom:16px;max-width:320px}
 .tintas i{flex:1}
@@ -256,11 +301,13 @@ details p{margin-top:10px!important}
 
 @media (min-width:640px){
   .so-largo{display:inline-block}
-  .niveis{--pb:9px}.niveis span{display:inline}.niveis button{letter-spacing:.07em}
+  .niveis{--pb:9px;flex-wrap:nowrap}.niveis span{flex:none;font-size:.8rem;padding:0 4px 0 var(--pb)}.niveis button{letter-spacing:.07em}
   .praias .rot{width:auto;white-space:nowrap;font-size:.8rem}
   .tres{grid-template-columns:repeat(3,1fr);gap:32px}
   .news li{grid-template-columns:5.2em minmax(0,1fr)}.news .mar{grid-column:2}
   .apoio{grid-template-columns:repeat(4,1fr)}
+  .cart{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:34px 28px}
+  .cart li{display:block}.cart svg{max-width:190px;margin-bottom:10px}
 }
 @media (min-width:880px){
   .sub{display:flex;align-items:center;gap:0 20px}
@@ -311,6 +358,7 @@ const topo = r => `<header class="topo">
   <nav aria-label="Seções">
     <a href="${L.home()}"${r==="home"?' aria-current="page"':""}>Início</a>
     <a href="${L.check()}"${r==="check"?' aria-current="page"':""}>Wavecheck</a>
+    ${L.pranchas && L.pranchas() ? `<a href="${L.pranchas()}"${r==="pranchas"?' aria-current="page"':""}>Pranchas</a>` : ""}
     <a class="so-largo" href="${L.ancora("noticias")}">Notícias</a>
     <a class="so-largo" href="${L.ancora("patrocinio")}">Apoie</a>
   </nav>

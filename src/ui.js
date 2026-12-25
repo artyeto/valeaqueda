@@ -15,7 +15,8 @@ const url = {
   home:() => pag() ? "/" : "#home",
   check:() => pag() ? "/wavecheck/" : "#check",
   pico:id => pag() ? (T.urlPico(id) || "/wavecheck/") : "#check",
-  ancora:n => pag() && rota()!=="home" ? "/#"+n : "#"+n
+  ancora:n => pag() && rota()!=="home" ? "/#"+n : "#"+n,
+  pranchas:() => pag() ? "/pranchas/" : null   // o guia de pranchas é uma página só do site publicado
 };
 const dataCurta = iso => { const p = iso.split("-"); return (+p[2])+" "+MESES[p[1]-1]; };
 
