@@ -762,7 +762,37 @@ function solArma(raiz){
   const dt = performance.now()-SOL.t0;
   if(dt<OC_MS) o.style.animationDelay = "-"+Math.round(dt)+"ms"; else o.style.animation = "none";
 }
-const depois = (r, raiz) => { solArma(raiz); jPinta(); fxArma(raiz); };
+// o sol anda com a hora, mas os óculos não podem ficar atrás da faixa, do título nem das miras:
+// quando a posição da hora cai em cima do texto, o sol vai para o lugar livre mais perto dela
+function solPosa(raiz){
+  const cz = raiz.querySelector(".cartaz"), sol = cz && cz.querySelector(".sol");
+  if(!sol || cz.dataset.ceu==="chuva" || typeof document.createRange!=="function") return;
+  const c = cz.getBoundingClientRect(), d = sol.offsetWidth, est = getComputedStyle(cz);
+  const hx = c.left+c.width*parseFloat(est.getPropertyValue("--sx"))/100, hy = c.top+c.height*parseFloat(est.getPropertyValue("--sy"))/100;
+  if(!d || !c.width || hx!==hx || hy!==hy) return;
+  const duro = [...cz.querySelectorAll(".faixa")].map(e => e.getBoundingClientRect());
+  cz.querySelectorAll(".mira").forEach(e => { const q = e.getBoundingClientRect(); duro.push({left:q.left+12, right:q.right-12, top:q.top+12, bottom:q.bottom-12}); });
+  const v = cz.querySelector(".ver");   // o título entra linha a linha, só com a altura das letras
+  if(v){ const r = document.createRange(); r.selectNodeContents(v); for(const q of r.getClientRects()) duro.push({left:q.left, right:q.right, top:q.top+q.height*.17, bottom:q.bottom-q.height*.03}); }
+  const m = Math.max(4, d*.03), ox = d*.35+m, o1 = d*.2+m, o2 = d*.052+m;   // a caixa dos óculos, medida do centro do sol
+  const bate = (q, x, y) => x+ox>q.left && x-ox<q.right && y+o2>q.top && y-o1<q.bottom;
+  const poe = (x, y) => { sol.style.transition = "none"; sol.style.left = x==null ? "" : ((x-c.left)/c.width*100).toFixed(2)+"%"; sol.style.top = y==null ? "" : ((y-c.top)/c.height*100).toFixed(2)+"%"; sol.offsetWidth; sol.style.transition = ""; };
+  const x0 = c.left+4+ox, x1 = c.right-4-ox, y0 = c.top+4+o1, y1 = c.bottom-4-o2;
+  if(hx>=x0 && hx<=x1 && hy>=y0 && hy<=y1 && !duro.some(q => bate(q, hx, hy))) return poe();
+  const onda = cz.querySelector(".onda"), vento = cz.hasAttribute("data-liso") ? null : cz.querySelector(".vento");
+  const mar = onda ? onda.getBoundingClientRect() : null, seta = vento ? vento.getBoundingClientRect() : null, linha = mar ? mar.top+mar.height*.2 : c.bottom;
+  let melhor = null, mp = Infinity; const passo = Math.max(4, d/24);
+  for(let y = y0; y<=y1; y += passo) for(let x = x0; x<=x1; x += passo){
+    if(duro.some(q => bate(q, x, y))) continue;
+    let p = Math.hypot(x-hx, y-hy)+Math.max(0, y+o2-linha)*3;   // perto da hora, sem afundar os óculos no mar
+    if(seta && bate(seta, x, y)) p += d*1.2;                   // e, se der, fora da seta do vento
+    if(p<mp){ mp = p; melhor = [x, y]; }
+  }
+  if(melhor) poe(melhor[0], melhor[1]); else poe();
+}
+if(typeof addEventListener==="function") addEventListener("resize", () => solPosa(document));
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => solPosa(document));
+const depois = (r, raiz) => { solPosa(raiz); solArma(raiz); jPinta(); fxArma(raiz); };
 if(typeof document.createElement==="function") console.log("%cVale a queda?%c\nFuçando o código? A previsão vem dos modelos abertos do Open-Meteo. Boas ondas.", "font:700 20px sans-serif;color:#00b4e6", "");
 
 T.ui.montar({home, check, partes:{topo, rodape, lista}, depois, segredo});
