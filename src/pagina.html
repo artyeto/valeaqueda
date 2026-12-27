@@ -86,7 +86,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* o cartaz: três tintas que se misturam onde se cruzam */
 .cartaz{position:relative;isolation:isolate;overflow:hidden;height:clamp(460px,74svh,820px);background:var(--papel);border-block:2px solid var(--preto)}
 .cartaz>*{position:absolute}
-.sol{left:var(--sx,70%);top:var(--sy,24%);width:clamp(150px,40vw,380px);aspect-ratio:1;border-radius:50%;background:var(--ambar);mix-blend-mode:multiply;transform:translate(-50%,-50%);transition:left 1s var(--sai),top 1s var(--sai)}
+.sol{--cor:var(--ambar);left:var(--sx,70%);top:var(--sy,24%);width:clamp(150px,40vw,380px);aspect-ratio:1;border-radius:50%;background:var(--cor);mix-blend-mode:multiply;transform:translate(-50%,-50%);transition:left 1s var(--sai),top 1s var(--sai),background-color .7s}
 .cartaz[data-ceu=chuva] .sol{background:repeating-linear-gradient(115deg,var(--ambar) 0 10px,transparent 10px 18px)}
 .cartaz[data-noite] .sol{display:none}
 .onda{left:0;bottom:0;width:100%;height:var(--oh,34%);mix-blend-mode:multiply;transition:height 1s var(--sai)}
@@ -230,10 +230,20 @@ details p{margin-top:10px!important}
 .ver{width:fit-content}
 .onda,.vento{pointer-events:none}
 .sol{cursor:pointer}
-.sol[data-oculos]::after{content:"";position:absolute;left:15%;top:33%;width:70%;height:21%;border-radius:10% 10% 46% 46%/22% 22% 100% 100%;background:linear-gradient(var(--preto),var(--preto)) top/100% 22% no-repeat,linear-gradient(to right,var(--preto) 0 45%,transparent 45% 55%,var(--preto) 55% 100%)}
+/* o sol de óculos: a lente é tinta ciano impressa por cima do âmbar (vira verde, como onde a onda cruza o sol) e fica por baixo do título, então nunca tampa letra.
+   Entra sozinho ao abrir a página; tocar no sol passa o protetor: uma faixa de pasta branca no nariz e o sol clareia. Em dia de chuva o sol fica sem óculos. */
+.oculos{position:absolute;left:15%;top:30%;width:70%;height:auto;overflow:visible;mix-blend-mode:multiply;transform-origin:50% 0;transition:transform .25s var(--sai);animation:poe 1.7s backwards}
+.oculos path{fill:var(--ciano)}
+.oculos .brilho{fill:none;stroke:var(--cor);stroke-width:2.6;stroke-linecap:round;transition:stroke .7s}
+@keyframes poe{0%,38%{transform:translateY(-190%) rotate(-16deg);opacity:0}46%{opacity:1}74%{transform:translateY(9%) rotate(4deg);animation-timing-function:ease-out}88%{transform:translateY(-4%) rotate(-2deg)}100%{transform:none}}
+@media (hover:hover){.sol:hover .oculos{transform:translateY(-5%) rotate(-4deg)}}
+.zinco{position:absolute;left:39%;top:60%;width:22%;height:7%;border-radius:999px;background:var(--papel);transform:rotate(-7deg) scaleX(0);transition:transform .45s var(--sai) .15s}
+.sol[data-protetor]{--cor:#ffd47a}
+.sol[data-protetor] .zinco{transform:rotate(-7deg) scaleX(1)}
+.cartaz[data-ceu=chuva] .sol{cursor:default}.cartaz[data-ceu=chuva] .sol>*{display:none}
 .cartaz .mira{z-index:3;box-sizing:content-box;padding:12px;margin:-12px;cursor:pointer;transition:transform .4s var(--sai),color .2s}
 .cartaz .mira.ok{transform:rotate(45deg);color:var(--escarlate)}
-.cartaz[data-prova] .sol{background:var(--ciano)}.cartaz[data-prova] .onda path{fill:var(--escarlate)}.cartaz[data-prova] .vento path{fill:var(--ambar)}
+.cartaz[data-prova] .sol{--cor:var(--ciano)}.cartaz[data-prova] .oculos path{fill:var(--ambar)}.cartaz[data-prova] .onda path{fill:var(--escarlate)}.cartaz[data-prova] .vento path{fill:var(--ambar)}
 .tintas{cursor:pointer}
 .ovo{position:fixed;left:16px;right:16px;bottom:20px;z-index:20;width:fit-content;max-width:calc(100vw - 32px);margin:0 auto;background:var(--preto);color:var(--papel);font:700 .9rem/1.3 var(--rot);text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:12px 20px;border-radius:999px}
 .shaka{position:fixed;top:-56px;z-index:19;font-size:36px;line-height:1;pointer-events:none;animation:cair var(--t,3s) linear forwards}
@@ -320,7 +330,7 @@ details p{margin-top:10px!important}
   .cartaz-txt{padding-top:56px}
   .vento{right:20%}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}.oculos{animation:none}}
 </style>
 </head>
 <body>
@@ -380,6 +390,7 @@ const niveis = () => `<div class="niveis" role="group" aria-label="Seu nível de
 
 // quantas letras tem a linha mais comprida do título, quebrando em "lim": o CSS usa isso pra letra caber na tela
 function linhaMaior(t, lim){ let n = 0, l = 0; t.split(" ").forEach(p => { l = l && l+1+p.length<=lim ? l+1+p.length : p.length; n = Math.max(n, l); }); return Math.max(n, 5); }
+const SOL = {prot:false, t0:null};   // o sol do cartaz: se já passou protetor e quando os óculos começaram a entrar
 function cartaz(m, titulo, faixa, lim, tag){
   const ok = m && !m.semDados, e = ok ? m.e : null;
   let st = "", at = "";
@@ -389,7 +400,7 @@ function cartaz(m, titulo, faixa, lim, tag){
     at = (e.hora<m.nasceH || e.hora>m.poeH ? " data-noite" : "")+(e.v.tipo==="liso" ? " data-liso" : "")+(/chuva|garoa|temporal|pancada/i.test(m.fatos.ceu) ? ' data-ceu="chuva"' : "");
   }
   return `<div class="cartaz" style="${st}"${at}>${MIRA}${MIRA}${MIRA}${MIRA}
-    <i class="sol" aria-hidden="true"></i>
+    <i class="sol" aria-hidden="true"${SOL.prot?" data-protetor":""}><svg class="oculos" viewBox="0 0 100 36"><path d="M3 3H97Q99 3 99 6V17C99 29 89 34 77 34S56 29 55 17V12Q50 8 45 12V17C45 29 35 34 23 34S1 29 1 17V6Q1 3 3 3Z"/><path class="brilho" d="M9 17L17 9M15 23L28 10M63 17L71 9M69 23L82 10"/></svg><b class="zinco"></b></i>
     <svg class="onda" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V96C130 30 210 34 310 84S490 150 610 74 830 24 1000 86V300Z" opacity=".5"/><path d="M0 300V156C90 112 170 108 260 144S430 196 540 138 760 92 1000 152V300Z"/></svg>
     <svg class="vento" viewBox="0 0 100 170" aria-hidden="true"><path d="M50 0L100 66H0Z"/><path d="M33 76H67V118H33Z"/><path d="M33 128H67V170H33Z"/></svg>
     <div class="cartaz-txt">${faixa}<${tag||"h1"} class="ver" style="--n:${linhaMaior(titulo, lim||10)}" data-t="${esc(titulo)}">${esc(titulo)}</${tag||"h1"}></div>
@@ -650,11 +661,12 @@ function home(){
 }
 
 /* ---------- easter eggs: brincadeiras escondidas pelo site. Nenhuma mexe na previsão, e toda troca de desenho avisa que é brincadeira. ----------
-   1. tocar no sol: ele põe óculos escuros      2. tocar nas quatro miras do cartaz: prova de cor, as tintas trocam por 5 segundos
+   1. o sol põe óculos escuros sozinho ao abrir a página; tocar nele passa o protetor (o sol clareia), tocar de novo tira      2. tocar nas quatro miras do cartaz: prova de cor, as tintas trocam por 5 segundos
    3. tocar na barra de tintas do rodapé: chuva de shakas      4. ↑↑↓↓←→←→BA no teclado: também
    5. buscar palavras que não são praia (pipeline, flat, terral...): a busca responde na brincadeira      6. recado no console */
 const semMov = () => typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion:reduce)").matches;
-let oculos = false, avisoEl = null, avisoT = 0;
+let avisoEl = null, avisoT = 0;
+const OC_MS = 1700;   // duração da entrada dos óculos: igual à da animação "poe" no CSS
 function aviso(txt){
   if(!avisoEl){ avisoEl = document.createElement("p"); avisoEl.className = "ovo"; avisoEl.setAttribute("role","status"); document.body.appendChild(avisoEl); }
   avisoEl.textContent = txt; avisoEl.hidden = false;
@@ -670,8 +682,14 @@ function shakas(){
 }
 document.addEventListener("click", ev => {
   const t = ev.target; if(!t || !t.closest) return;
-  const sol = t.closest(".sol");
-  if(sol){ oculos = !oculos; sol.toggleAttribute("data-oculos", oculos); if(oculos) aviso("O sol botou os óculos. Não esquece o protetor."); return; }
+  // o título passa por cima do sol: vale o toque em qualquer ponto do disco, mesmo com letra na frente (menos em link e nas miras)
+  const cz = t.closest(".cartaz"), sol = cz && !t.closest("a,button,.mira") ? cz.querySelector(".sol") : null, cx = sol && sol.getBoundingClientRect();
+  if(cx && cx.width && Math.hypot(ev.clientX-cx.left-cx.width/2, ev.clientY-cx.top-cx.height/2)<=cx.width/2){
+    if(cz.dataset.ceu==="chuva") return;
+    SOL.prot = !SOL.prot; sol.toggleAttribute("data-protetor", SOL.prot);
+    aviso(SOL.prot ? "Protetor passado no sol. Agora é a sua vez." : "Saiu na água. Depois da queda, passa de novo.");
+    return;
+  }
   const m = t.closest(".cartaz .mira");
   if(m){
     m.classList.toggle("ok"); const c = m.closest(".cartaz");
@@ -737,7 +755,14 @@ if(typeof addEventListener==="function") addEventListener("resize", () => {   //
   rolo.querySelectorAll(".volta[aria-hidden]").forEach(c => c.remove()); fxArma(document);
 });
 
-const depois = (r, raiz) => { if(oculos){ const s = raiz.querySelector(".sol"); if(s) s.setAttribute("data-oculos",""); } jPinta(); fxArma(raiz); };
+// a página é redesenhada a cada dado novo: os óculos continuam a entrada de onde estavam, em vez de recomeçar, e depois ficam parados
+function solArma(raiz){
+  const o = raiz.querySelector(".oculos"); if(!o || semMov() || typeof performance==="undefined") return;
+  if(SOL.t0==null){ const p = performance.getEntriesByName ? performance.getEntriesByName("first-contentful-paint")[0] : null; SOL.t0 = p ? p.startTime : performance.now(); }
+  const dt = performance.now()-SOL.t0;
+  if(dt<OC_MS) o.style.animationDelay = "-"+Math.round(dt)+"ms"; else o.style.animation = "none";
+}
+const depois = (r, raiz) => { solArma(raiz); jPinta(); fxArma(raiz); };
 if(typeof document.createElement==="function") console.log("%cVale a queda?%c\nFuçando o código? A previsão vem dos modelos abertos do Open-Meteo. Boas ondas.", "font:700 20px sans-serif;color:#00b4e6", "");
 
 T.ui.montar({home, check, partes:{topo, rodape, lista}, depois, segredo});
