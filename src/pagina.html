@@ -308,6 +308,11 @@ details p{margin-top:10px!important}
 .tintas i:nth-child(1){background:var(--ciano)}.tintas i:nth-child(2){background:var(--verde)}.tintas i:nth-child(3){background:var(--ambar)}.tintas i:nth-child(4){background:#ff2a00}.tintas i:nth-child(5){background:var(--escarlate)}.tintas i:nth-child(6){background:var(--preto)}
 .rodape p{font-size:.92rem;color:var(--cinza);max-width:60em}
 .rodape p+p{margin-top:8px}
+.folha .apoio+p{margin-top:16px}
+.rodape .link{display:inline-block;padding:12px 0;white-space:nowrap}
+.rodape .feito{display:flex;align-items:center;gap:10px;margin-top:6px}
+.feito a{display:inline-flex;align-items:center;min-height:44px}
+.feito img{display:block;width:auto;height:30px}
 
 @media (min-width:640px){
   .so-largo{display:inline-block}
@@ -410,7 +415,7 @@ const barras = m => m && !m.semDados ? `<ul class="barras" aria-label="As três 
   <li><i style="background:var(--ciano)"></i><b>Onda</b><span>${esc(m.e.tam.curto)}, perto de ${U.fmt(m.e.fh,1)} m</span></li>
   <li><i style="background:var(--escarlate)"></i><b>Vento</b><span>${esc(m.e.v.rot)}, ${U.fmt(m.e.vel,0)} km/h</span></li>
   <li><i style="background:var(--ambar)"></i><b>Sol</b><span>${m.e.hora}h, ${esc(m.fatos.ceu)}</span></li></ul>` : "";
-const rodape = st => `<footer class="rodape"><div class="tintas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p>${esc(st)}</p><p>${C.fontes}</p></footer>`;
+const rodape = st => `<footer class="rodape"><div class="tintas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p>${esc(st)}</p><p>${C.fontes}</p><p>Quer apoiar ou patrocinar? Chama no celular <a class="link" href="tel:${C.contatoTel}">${C.contatoRot}</a>.</p><p class="feito">Site feito por: <a href="https://brotta.online" target="_blank" rel="noopener"><img src="/brotta.png" alt="Brotta" width="560" height="170" loading="lazy"></a></p></footer>`;
 
 function check(){
   const m = T.modelo();
@@ -651,7 +656,7 @@ function home(){
   <section class="folha" id="patrocinio">
     <h2>${C.patroTitulo}</h2><p>${C.patroTexto}</p>
     <ul class="apoio" aria-label="Espaços de apoio livres"><li>Sua marca</li><li>Sua marca</li><li>Sua marca</li><li>Sua marca</li></ul>
-    <details><summary>${C.patroCta}</summary><p>${C.patroAviso}</p></details>
+    <p>${C.patroAviso} <a class="link" href="tel:${C.contatoTel}">${C.contatoRot}</a>.</p><a class="placa" href="tel:${C.contatoTel}">${C.patroCta}</a>
   </section>
 
   <section class="folha"><h2>Dicionário do pico</h2>

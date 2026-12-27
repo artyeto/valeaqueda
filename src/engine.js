@@ -556,7 +556,9 @@ window.TDO = {
     patroTitulo:"Sua marca no line-up",
     patroTexto:"O projeto ainda não tem patrocinador. Esse espaço tá aberto pra marca, surf shop, pousada ou escolinha que queira aparecer pra quem checa o mar todo dia.",
     patroCta:"Quero patrocinar",
-    patroAviso:"O canal de contato comercial ainda vai ser definido.",
+    patroAviso:"Pra apoiar ou patrocinar, chama no celular",
+    contatoTel:"+5511993977531",
+    contatoRot:"(11) 99397-7531",
     anuncio:"Espaço pra anúncio",
     glossario:[
       {t:"Terral", d:"Vento que sopra da terra pro mar. Segura a onda e deixa a parede lisa. Costuma aparecer cedo."},
